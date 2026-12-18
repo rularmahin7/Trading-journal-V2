@@ -1,0 +1,2236 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101828" />
+  <meta name="description" content="A focused trading journal for trade reviews, performance analytics, and setup tracking." />
+  <title>Trading Journal — Notion-Style Performance & Setup Tracker</title>
+  <!-- Google Fonts: Inter & JetBrains Mono for crisp numbers -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js for Analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- SheetJS: Excel workbook export -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            notion: {
+              bg: '#101828',
+              card: '#182230',
+              hover: '#1E293B',
+              border: '#334155',
+              muted: '#94A3B8',
+              text: '#F8FAFC',
+            },
+            profit: '#2ECC71',
+            loss: '#E74C3C',
+            breakeven: '#F39C12',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #101828;
+      color: #F8FAFC;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #101828;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #333333;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #484848;
+    }
+    .notion-card {
+      background-color: #182230;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+    .notion-card-hover:hover {
+      border-color: #454545;
+    }
+    .tab-active {
+      color: #F8FAFC;
+      border-bottom: 2px solid #F8FAFC;
+    }
+    .tab-inactive {
+      color: #94A3B8;
+      border-bottom: 2px solid transparent;
+    }
+    .tab-inactive:hover {
+      color: #CBD5E1;
+    }
+  </style>
+\n  <style id="professional-workspace-theme">
+    :root {
+      color-scheme: dark;
+      --app-bg: #101828;
+      --surface: #182230;
+      --surface-raised: #1E293B;
+      --line: #334155;
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --brand: #2563EB;
+      --brand-hover: #1D4ED8;
+      --cyan: #06B6D4;
+    }
+    html { scroll-behavior: smooth; background: var(--app-bg); }
+    body { background: var(--app-bg); color: var(--text-main); letter-spacing: -0.01em; }
+    button, input, select, textarea { font: inherit; }
+    body.auth-locked > :not(#authScreen) { display: none !important; }
+    #authScreen { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; background: radial-gradient(ellipse at 50% 0%, rgba(37,99,235,.18), transparent 55%), #101828; }
+    #authScreen .auth-card { width: min(100%, 430px); border: 1px solid rgba(148,163,184,.22); border-radius: 22px; background: rgba(24,34,48,.96); box-shadow: 0 28px 90px rgba(0,0,0,.42); padding: 28px; }
+    #authScreen input { width: 100%; border: 1px solid rgba(148,163,184,.24); border-radius: 10px; background: #0F1A2B; color: #F8FAFC; padding: 12px 13px; font-size: 14px; }
+    #authScreen input::placeholder { color: #64748B; }
+    #authMessage { min-height: 20px; font-size: 12px; color: #FCA5A5; }
+    button { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--cyan); outline-offset: 2px;
+    }
+    ::selection { background: rgba(37, 99, 235, .32); color: #fff; }
+    .notion-card {
+      background: linear-gradient(180deg, rgba(30,41,59,.72), rgba(24,34,48,.96));
+      border: 1px solid rgba(148,163,184,.16);
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(2,8,23,.12);
+      transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+    }
+    .notion-card-hover:hover { border-color: rgba(96,165,250,.45); box-shadow: 0 14px 30px rgba(2,8,23,.22); }
+    header { background: rgba(16,24,40,.88) !important; border-color: rgba(148,163,184,.16) !important; }
+    header > div:first-child { min-height: 66px; }
+    header .rounded-lg.border { border-color: rgba(148,163,184,.2); }
+    .tab-active { color: #F8FAFC; border-bottom-color: #60A5FA; }
+    .tab-inactive { color: #94A3B8; }
+    .tab-inactive:hover { color: #E2E8F0; }
+    nav[aria-label="Views"] { gap: 1.35rem; }
+    nav[aria-label="Views"] button { min-height: 42px; white-space: nowrap; }
+    .nav-mark { width: 6px; height: 6px; display: inline-block; border-radius: 50%; background: currentColor; opacity: .72; }
+    .workspace-intro {
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 20px;
+      padding: 18px 2px 8px;
+    }
+    .eyebrow { color: #60A5FA; font-size: 10px; font-weight: 700; letter-spacing: .16em; }
+    .workspace-title { margin-top: 7px; color: #F8FAFC; font-size: clamp(24px, 3vw, 34px); font-weight: 700; letter-spacing: -.045em; line-height: 1.12; }
+    .workspace-subtitle { margin-top: 8px; color: #94A3B8; font-size: 13px; line-height: 1.6; }
+    .workspace-meta { display: inline-flex; align-items: center; gap: 9px; color: #94A3B8; font-size: 11px; white-space: nowrap; padding: 9px 12px; border: 1px solid rgba(148,163,184,.16); border-radius: 999px; background: rgba(24,34,48,.72); }
+    .status-indicator { width: 7px; height: 7px; border-radius: 50%; background: #22C55E; box-shadow: 0 0 0 4px rgba(34,197,94,.12); }
+    main { padding-top: 18px !important; }
+    main > section > .flex h2, main section h2 { letter-spacing: -.02em; }
+    main input, main select, main textarea, #tradeModal input, #tradeModal select, #tradeModal textarea {
+      border-color: rgba(148,163,184,.22) !important; background-color: #0F1A2B !important;
+    }
+    main input::placeholder, #tradeModal input::placeholder, #tradeModal textarea::placeholder { color: #64748B; }
+    table thead tr { background: #172336 !important; }
+    tbody tr { transition: background-color .15s ease; }
+    #calendarGrid > div { border-radius: 10px; }
+    #tradeModal > div, #detailModal > div, #resetModal > div {
+      border-color: rgba(148,163,184,.22) !important;
+      box-shadow: 0 24px 80px rgba(0,0,0,.42);
+    }
+    #toast { border-color: rgba(148,163,184,.22); background: #1E293B; box-shadow: 0 16px 40px rgba(0,0,0,.3); }
+    @media (max-width: 640px) {
+      header > div:first-child { align-items: flex-start; }
+      .workspace-intro { align-items: flex-start; flex-direction: column; gap: 12px; padding-top: 10px; }
+      .workspace-meta { white-space: normal; }
+      nav[aria-label="Views"] { gap: 1rem; }
+      main { padding-top: 12px !important; }
+      #calendarGrid { gap: 4px; }
+      #calendarGrid > div { min-height: 72px; padding: 5px; }
+      #section-table .overflow-x-auto table { min-width: 760px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+    /* Responsive page-layout and isolated account screen */
+    html, body { width: 100%; min-width: 320px; }
+    body { overflow-x: hidden; }
+    #authScreen {
+      position: fixed !important; inset: 0 !important; z-index: 10000 !important;
+      width: 100%; height: 100vh; height: 100dvh; min-height: 0 !important;
+      overflow-y: auto; display: grid; place-items: center;
+      padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+    }
+    #authScreen .auth-card { width: min(100%, 420px); margin: auto; }
+    body:not(.auth-locked) #authScreen { display: none !important; }
+    body.auth-locked { height: 100vh; height: 100dvh; overflow: hidden !important; }
+    body.auth-locked > :not(#authScreen) { display: none !important; visibility: hidden !important; }
+    body.auth-locked header, body.auth-locked main, body.auth-locked #toast,
+    body.auth-locked #tradeModal, body.auth-locked #detailModal, body.auth-locked #resetModal {
+      display: none !important; visibility: hidden !important;
+    }
+    main { width: 100%; max-width: 1280px; margin-left: auto; margin-right: auto; }
+    @media (max-width: 640px) {
+      header { position: relative !important; }
+      header > div:first-child { padding-left: 12px !important; padding-right: 12px !important; gap: 10px !important; }
+      header > div:first-child > div:last-child { width: 100%; }
+      header > div:first-child > div:last-child > div { flex-wrap: wrap; }
+      header .flex.items-center.gap-2.rounded-lg { max-width: 100%; }
+      nav[aria-label="Views"] { overflow-x: auto; overflow-y: hidden; white-space: nowrap; padding: 0 12px; scrollbar-width: none; }
+      nav[aria-label="Views"]::-webkit-scrollbar { display: none; }
+      main { padding-left: 12px !important; padding-right: 12px !important; }
+      .workspace-title { font-size: 26px; }
+      .workspace-subtitle { font-size: 12px; }
+      .notion-card { border-radius: 13px; }
+      #authScreen .auth-card { padding: 22px 19px; border-radius: 18px; }
+    }
+    @media (max-height: 620px) {
+      #authScreen { place-items: start center; }
+      #authScreen .auth-card { margin: 12px auto; }
+    }
+  </style>\n</head>
+<body class="min-h-screen antialiased selection:bg-[#2ECC71]/20 selection:text-[#2ECC71] auth-locked">
+  <section id="authScreen" aria-label="Account access">
+    <div class="auth-card">
+      <div class="mb-7 flex items-center gap-3">
+        <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-600 text-xl font-bold text-white">↗</div>
+        <div><div class="text-lg font-semibold text-slate-50">Trading Journal</div><div class="text-xs text-slate-400">Personal trading workspace</div></div>
+      </div>
+      <div class="mb-5">
+        <p class="text-[10px] font-bold tracking-[.18em] text-blue-400">ACCOUNT SECURITY</p>
+        <h2 id="authTitle" class="mt-2 text-2xl font-semibold tracking-tight text-slate-50">Welcome back</h2>
+        <p id="authSubtitle" class="mt-2 text-sm leading-6 text-slate-400">Sign in to open your private journal on this device.</p>
+      </div>
+      <form id="authForm" class="space-y-3" onsubmit="handleAuthSubmit(event)">
+        <div id="authUsernameWrap"><label for="authUsername" class="mb-1.5 block text-xs font-medium text-slate-300">Username</label><input id="authUsername" autocomplete="username" minlength="3" maxlength="32" placeholder="Choose a username" required /></div>
+        <div><label for="authPassword" class="mb-1.5 block text-xs font-medium text-slate-300">Password</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" maxlength="128" placeholder="At least 8 characters" required /></div>
+        <div id="authConfirmWrap" class="hidden"><label for="authConfirm" class="mb-1.5 block text-xs font-medium text-slate-300">Confirm password</label><input id="authConfirm" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="Enter password again" /></div>
+        <p id="authMessage" role="alert"></p>
+        <button id="authSubmit" type="submit" class="w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-500">Sign in</button>
+      </form>
+      <div class="mt-5 border-t border-slate-700/70 pt-4 text-center">
+        <button id="authSwitch" type="button" onclick="toggleAuthMode()" class="text-xs font-medium text-blue-400 hover:text-blue-300">Create a new account</button>
+      </div>
+      <p class="mt-5 text-[10px] leading-5 text-slate-500">Local account mode: account credentials and journal data stay in this browser. Clearing browser data may remove them. Use Export regularly to keep a backup.</p>
+    </div>
+  </section>
+
+  <!-- Toast Notification Banner -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 rounded-xl border border-[#334155] bg-[#242424] px-4 py-3 text-sm font-medium text-[#F8FAFC] shadow-2xl transition-all">
+    <span id="toastDot" class="h-2 w-2 rounded-full bg-[#2ECC71]"></span>
+    <span id="toastMsg">Saved</span>
+  </div>
+
+  <!-- Top Navigation / Notion Page Header -->
+  <header class="sticky top-0 z-30 border-b border-[#334155] bg-[#101828]/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div class="flex items-center gap-3">
+        <div class="flex h-9 w-9 items-center justify-center rounded-lg border border-[#334155] bg-[#182230] text-lg shadow-inner">
+          ↗
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base font-semibold tracking-tight text-[#F8FAFC] sm:text-lg">Trading Journal</h1>
+            <span class="rounded-md border border-[#334155] bg-[#252525] px-2 py-0.5 text-[11px] font-medium text-[#94A3B8]">WORKSPACE</span>
+          </div>
+          <p class="hidden text-xs text-[#94A3B8] sm:block">Trade execution · Setup reviews · Performance analytics</p>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center gap-2 rounded-lg border border-[#334155] bg-[#182230] px-3 py-2 text-xs text-slate-300"><span class="h-2 w-2 rounded-full bg-emerald-400"></span><span id="storageStatus" class="text-[10px] text-slate-500">Storage</span><span id="activeAccountName">Account</span></div>
+        <button onclick="logoutAccount()" title="Lock journal and sign out" class="inline-flex items-center gap-1.5 rounded-lg border border-[#334155] bg-[#182230] px-3 py-2 text-xs font-medium text-[#94A3B8] hover:bg-[#1E293B] hover:text-[#F8FAFC] transition">Lock / Logout</button>
+        <button onclick="exportJSON()" title="Export backup JSON" class="inline-flex items-center gap-1.5 rounded-lg border border-[#334155] bg-[#182230] px-3 py-2 text-xs font-medium text-[#94A3B8] hover:bg-[#1E293B] hover:text-[#F8FAFC] transition">
+          <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          <span class="hidden md:inline">Export</span>
+        </button>
+        <button onclick="exportExcel()" title="Export trades and analytics to Excel" class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20 transition">
+          <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4h16v16H4zM8 8l8 8m0-8l-8 8"/></svg>
+          <span>Excel</span>
+        </button>
+
+        <label title="Import backup JSON" class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#334155] bg-[#182230] px-3 py-2 text-xs font-medium text-[#94A3B8] hover:bg-[#1E293B] hover:text-[#F8FAFC] transition">
+          <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          <span class="hidden md:inline">Import</span>
+          <input type="file" id="importInput" accept=".json" class="hidden" onchange="importJSON(event)" />
+        </label>
+
+        <button onclick="openResetModal()" class="inline-flex items-center gap-1.5 rounded-lg border border-[#334155] bg-[#182230] px-3 py-2 text-xs font-medium text-[#94A3B8] hover:bg-[#1E293B] hover:text-[#F8FAFC] transition">
+          <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          <span class="hidden sm:inline">Sample / Clear</span>
+        </button>
+
+        <button onclick="openTradeModal()" class="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8] active:scale-[0.99] transition">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          <span>Log New Trade</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Notion Database View Switcher Tabs -->
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <nav class="flex items-center gap-5 overflow-x-auto text-xs font-medium" aria-label="Views">
+        <button onclick="switchTab('overview')" id="tab-overview" class="tab-active flex shrink-0 items-center gap-1.5 py-2.5 transition">
+          <span class="nav-mark" aria-hidden="true"></span> Overview Dashboard
+        </button>
+        <button onclick="switchTab('gallery')" id="tab-gallery" class="tab-inactive flex shrink-0 items-center gap-1.5 py-2.5 transition">
+          <span class="nav-mark" aria-hidden="true"></span> Setup Gallery
+        </button>
+        <button onclick="switchTab('calendar')" id="tab-calendar" class="tab-inactive flex shrink-0 items-center gap-1.5 py-2.5 transition">
+          <span class="nav-mark" aria-hidden="true"></span> P&amp;L Calendar
+        </button>
+        <button onclick="switchTab('analytics')" id="tab-analytics" class="tab-inactive flex shrink-0 items-center gap-1.5 py-2.5 transition">
+          <span class="nav-mark" aria-hidden="true"></span> Performance Charts
+        </button>
+        <button onclick="switchTab('table')" id="tab-table" class="tab-inactive flex shrink-0 items-center gap-1.5 py-2.5 transition">
+          <span class="nav-mark" aria-hidden="true"></span> Trade Log Table
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+
+    <section class="workspace-intro">
+      <div>
+        <p class="eyebrow">PERFORMANCE WORKSPACE</p>
+        <h2 class="workspace-title">Your trading, in focus.</h2>
+        <p class="workspace-subtitle">Review execution, understand performance, and build consistency from every trade.</p>
+      </div>
+      <div class="workspace-meta">
+        <span class="status-indicator"></span> Personal journal · Stored on this device
+      </div>
+    </section>
+
+    <!-- Top KPI Summary Cards -->
+    <section class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 sm:gap-4">
+      <div class="notion-card p-4">
+        <div class="flex items-center justify-between text-xs text-[#94A3B8]">
+          <span>Total Net P&amp;L</span>
+          <span class="rounded bg-[#263548] px-1.5 py-0.5 font-mono text-[10px]">USD</span>
+        </div>
+        <div id="kpiNetPnl" class="mt-2 font-mono text-xl font-bold tracking-tight sm:text-2xl">$0.00</div>
+        <div id="kpiPnlSub" class="mt-1 text-[11px] text-[#94A3B8]">Across 0 closed trades</div>
+      </div>
+
+      <div class="notion-card p-4">
+        <div class="flex items-center justify-between text-xs text-[#94A3B8]">
+          <span>Win Rate</span>
+          <span>🎯</span>
+        </div>
+        <div id="kpiWinRate" class="mt-2 font-mono text-xl font-bold tracking-tight text-[#F8FAFC] sm:text-2xl">0%</div>
+        <div id="kpiWinLossCount" class="mt-1 text-[11px] text-[#94A3B8]">0W · 0L · 0BE</div>
+      </div>
+
+      <div class="notion-card p-4">
+        <div class="flex items-center justify-between text-xs text-[#94A3B8]">
+          <span>Total Trades</span>
+          <span>⚡</span>
+        </div>
+        <div id="kpiTotalTrades" class="mt-2 font-mono text-xl font-bold tracking-tight text-[#F8FAFC] sm:text-2xl">0</div>
+        <div id="kpiAvgTrade" class="mt-1 text-[11px] text-[#94A3B8]">Avg P&amp;L: $0.00</div>
+      </div>
+
+      <div class="notion-card p-4">
+        <div class="flex items-center justify-between text-xs text-[#94A3B8]">
+          <span>Profit Factor</span>
+          <span>⚖️</span>
+        </div>
+        <div id="kpiProfitFactor" class="mt-2 font-mono text-xl font-bold tracking-tight text-[#F8FAFC] sm:text-2xl">0.00</div>
+        <div id="kpiGrossSplit" class="mt-1 text-[11px] text-[#94A3B8]">Gross W / Gross L</div>
+      </div>
+
+      <div class="notion-card col-span-2 p-4 sm:col-span-1">
+        <div class="flex items-center justify-between text-xs text-[#94A3B8]">
+          <span>Best Strategy</span>
+          <span>🏆</span>
+        </div>
+        <div id="kpiBestStrategy" class="mt-2 truncate text-base font-semibold text-[#F8FAFC] sm:text-lg">—</div>
+        <div id="kpiBestStrategyPnl" class="mt-1 font-mono text-[11px] text-[#2ECC71]">$0.00 net</div>
+      </div>
+    </section>
+
+    <!-- SECTION: Setup Gallery -->
+    <section id="section-gallery" class="space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <h2 class="text-sm font-semibold text-[#F8FAFC]">Chart &amp; Setup Gallery</h2>
+          <span id="galleryCountBadge" class="rounded-full border border-[#334155] bg-[#182230] px-2 py-0.5 font-mono text-[11px] text-[#94A3B8]">0</span>
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <select id="galleryStrategyFilter" onchange="renderAll()" class="rounded-lg border border-[#334155] bg-[#182230] px-2.5 py-1.5 text-xs text-[#F8FAFC] focus:border-[#2563EB] focus:outline-none">
+            <option value="ALL">All Strategies</option>
+          </select>
+        </div>
+      </div>
+      <div id="galleryGrid" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+    </section>
+
+    <!-- SECTION: Performance Charts -->
+    <section id="section-analytics" class="space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-semibold text-[#F8FAFC]">Performance &amp; Edge Analytics</h2>
+        <span id="analyticsStatusBadge" class="text-xs text-[#94A3B8]">Real-time visualization</span>
+      </div>
+
+      <!-- Row 1: Equity Curve & Daily P&L -->
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div class="notion-card p-4 sm:p-5">
+          <div class="mb-3 flex items-center justify-between">
+            <div>
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">Cumulative Equity Curve</h3>
+              <p class="text-[11px] text-[#7A7A7A]">Running net P&amp;L growth across closed trades</p>
+            </div>
+            <span id="equityBadge" class="rounded-md bg-[#2ECC71]/15 px-2 py-0.5 font-mono text-xs font-semibold text-[#2ECC71]">+$0</span>
+          </div>
+          <div class="relative h-60 w-full">
+            <canvas id="equityChart"></canvas>
+          </div>
+        </div>
+
+        <div class="notion-card p-4 sm:p-5">
+          <div class="mb-3 flex items-center justify-between">
+            <div>
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">Profit per Day</h3>
+              <p class="text-[11px] text-[#7A7A7A]">Daily realized net P&amp;L distribution</p>
+            </div>
+            <span class="text-[11px] text-[#94A3B8]">Daily Net ($)</span>
+          </div>
+          <div class="relative h-60 w-full">
+            <canvas id="dailyPnlChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2: Outcome Donut & Strategy Comparison -->
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <div class="notion-card p-4 sm:p-5">
+          <div class="mb-3">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">Win / Loss / BE Ratio</h3>
+            <p class="text-[11px] text-[#7A7A7A]">Trade outcome distribution</p>
+          </div>
+          <div class="relative mx-auto h-56 max-w-[240px]">
+            <canvas id="outcomeChart"></canvas>
+          </div>
+        </div>
+
+        <div class="notion-card p-4 sm:p-5 lg:col-span-2">
+          <div class="mb-3 flex items-center justify-between">
+            <div>
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">Net P&amp;L by Strategy</h3>
+              <p class="text-[11px] text-[#7A7A7A]">Compare profitability across your setups</p>
+            </div>
+          </div>
+          <div class="relative h-56 w-full">
+            <canvas id="strategyChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION: Monthly P&L Calendar -->
+    <section id="section-calendar" class="space-y-3">
+      <div class="notion-card p-4 sm:p-5">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="text-base">📅</span>
+            <h2 id="calendarMonthLabel" class="text-base font-semibold text-[#F8FAFC]">Month Year</h2>
+            <span id="calendarMonthPnl" class="rounded-md border border-[#334155] bg-[#101828] px-2.5 py-0.5 font-mono text-xs font-semibold">$0.00</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="changeMonth(-1)" class="rounded-lg border border-[#334155] bg-[#101828] px-2.5 py-1.5 text-xs font-medium text-[#F8FAFC] hover:bg-[#1E293B] transition">&larr; Prev</button>
+            <button onclick="jumpToLatestTradeMonth()" class="rounded-lg border border-[#334155] bg-[#101828] px-2.5 py-1.5 text-xs font-medium text-[#94A3B8] hover:bg-[#1E293B] hover:text-[#F8FAFC] transition">Latest</button>
+            <button onclick="changeMonth(1)" class="rounded-lg border border-[#334155] bg-[#101828] px-2.5 py-1.5 text-xs font-medium text-[#F8FAFC] hover:bg-[#1E293B] transition">Next &rarr;</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-7 gap-1.5 pb-2 text-center text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">
+          <div>Sun</div>
+          <div>Mon</div>
+          <div>Tue</div>
+          <div>Wed</div>
+          <div>Thu</div>
+          <div>Fri</div>
+          <div>Sat</div>
+        </div>
+
+        <div id="calendarGrid" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
+      </div>
+    </section>
+
+    <!-- SECTION: Filterable Trade Log Table -->
+    <section id="section-table" class="space-y-3">
+      <div class="notion-card overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#334155] p-4">
+          <div class="flex items-center gap-2">
+            <h2 class="text-sm font-semibold text-[#F8FAFC]">Trade Database</h2>
+            <span id="tableCountBadge" class="rounded-full bg-[#263548] px-2 py-0.5 font-mono text-[11px] text-[#94A3B8]">0</span>
+          </div>
+
+          <!-- Search & Filter Bar -->
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="relative">
+              <input type="text" id="searchInput" oninput="renderTable()" placeholder="Search pair or notes..." class="w-40 rounded-lg border border-[#334155] bg-[#101828] py-1.5 pl-8 pr-3 text-xs text-[#F8FAFC] placeholder-[#64748B] focus:border-[#2563EB] focus:outline-none sm:w-48" />
+              <svg class="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-[#64748B]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+            </div>
+
+            <div class="flex items-center gap-1 rounded-lg border border-[#334155] bg-[#101828] p-1 text-[11px]">
+              <button type="button" onclick="applyQuickDatePreset('today')" class="rounded px-2 py-0.5 font-medium text-[#94A3B8] hover:bg-[#1E293B] hover:text-[#F8FAFC] transition">Today</button>
+              <button type="button" onclick="applyQuickDatePreset('7d')" class="rounded px-2 py-0.5 font-medium text-[#94A3B8] hover:bg-[#1E293B] hover:text-[#F8FAFC] transition">7D</button>
+              <button type="button" onclick="applyQuickDatePreset('30d')" class="rounded px-2 py-0.5 font-medium text-[#94A3B8] hover:bg-[#1E293B] hover:text-[#F8FAFC] transition">30D</button>
+            </div>
+
+            <div class="flex items-center gap-1.5 rounded-lg border border-[#334155] bg-[#101828] px-2 py-1 text-xs text-[#94A3B8]">
+              <span class="text-[11px]">From</span>
+              <input type="date" id="startDateFilter" onchange="renderTable()" title="Start date" class="bg-transparent font-mono text-xs text-[#F8FAFC] focus:outline-none" />
+            </div>
+
+            <div class="flex items-center gap-1.5 rounded-lg border border-[#334155] bg-[#101828] px-2 py-1 text-xs text-[#94A3B8]">
+              <span class="text-[11px]">To</span>
+              <input type="date" id="endDateFilter" onchange="renderTable()" title="End date" class="bg-transparent font-mono text-xs text-[#F8FAFC] focus:outline-none" />
+            </div>
+
+            <button type="button" onclick="clearDateFilters()" title="Clear date filters" class="rounded-lg border border-[#334155] bg-[#101828] px-2.5 py-1.5 text-xs text-[#94A3B8] hover:bg-[#1E293B] hover:text-[#F8FAFC] transition">
+              Clear Dates
+            </button>
+
+            <select id="outcomeFilter" onchange="renderTable()" class="rounded-lg border border-[#334155] bg-[#101828] px-2.5 py-1.5 text-xs text-[#F8FAFC] focus:border-[#2563EB] focus:outline-none">
+              <option value="ALL">Outcome: All</option>
+              <option value="WIN">WIN</option>
+              <option value="LOSS">LOSS</option>
+              <option value="BE">BE</option>
+            </select>
+
+            <select id="tableStrategyFilter" onchange="renderTable()" class="rounded-lg border border-[#334155] bg-[#101828] px-2.5 py-1.5 text-xs text-[#F8FAFC] focus:border-[#2563EB] focus:outline-none">
+              <option value="ALL">Strategy: All</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse text-left text-xs">
+            <thead>
+              <tr class="border-b border-[#334155] bg-[#182230] text-[11px] font-medium uppercase tracking-wider text-[#94A3B8]">
+                <th class="px-4 py-3">Pair</th>
+                <th class="px-4 py-3">Date</th>
+                <th class="px-4 py-3">Side</th>
+                <th class="px-4 py-3">Outcome</th>
+                <th class="px-4 py-3">Strategy</th>
+                <th class="px-4 py-3">R:R</th>
+                <th class="px-4 py-3 text-right">Net P&amp;L</th>
+                <th class="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tradeTableBody" class="divide-y divide-[#334155]"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: Log / Edit Trade -->
+  <div id="tradeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[#334155] bg-[#182230] p-5 shadow-2xl sm:p-6">
+      <div class="mb-4 flex items-center justify-between border-b border-[#334155] pb-3">
+        <h3 id="tradeModalTitle" class="text-base font-semibold text-[#F8FAFC]">Log New Trade</h3>
+        <button onclick="closeTradeModal()" class="rounded-lg p-1 text-[#94A3B8] hover:bg-[#334155] hover:text-[#F8FAFC]">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="tradeForm" onsubmit="saveTrade(event)" class="space-y-4 text-xs">
+        <input type="hidden" id="tradeId" />
+
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label class="mb-1 block font-medium text-[#94A3B8]">Trading Pair *</label>
+            <input type="text" id="pairInput" required placeholder="e.g., BTC/USDT, EUR/USD, XAU/USD" class="w-full rounded-lg border border-[#334155] bg-[#101828] px-3 py-2 text-sm text-[#F8FAFC] uppercase placeholder-[#64748B] focus:border-[#2563EB] focus:outline-none" />
+          </div>
+          <div>
+            <div class="mb-1 flex items-center justify-between">
+              <label class="font-medium text-[#94A3B8]">Date * (Auto-detected)</label>
+              <button type="button" onclick="setAutoDetectedTradeDate()" class="text-[11px] font-medium text-[#2ECC71] hover:underline">Use Today</button>
+            </div>
+            <input type="date" id="dateInput" required class="w-full rounded-lg border border-[#334155] bg-[#101828] px-3 py-2 text-sm text-[#F8FAFC] focus:border-[#2563EB] focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="mb-1 block font-medium text-[#94A3B8]">Direction</label>
+            <select id="directionInput" class="w-full rounded-lg border border-[#334155] bg-[#101828] px-3 py-2 text-sm text-[#F8FAFC] focus:border-[#2563EB] focus:outline-none">
+              <option value="Long">Long</option>
+              <option value="Short">Short</option>
+            </select>
+          </div>
+          <div>
+            <label class="mb-1 block font-medium text-[#94A3B8]">Outcome *</label>
+            <select id="outcomeInput" onchange="handleOutcomeAutoSign()" class="w-full rounded-lg border border-[#334155] bg-[#101828] px-3 py-2 text-sm text-[#F8FAFC] focus:border-[#2563EB] focus:outline-none">
+              <option value="WIN">WIN</option>
+              <option value="LOSS">LOSS</option>
+              <option value="BE">BE (Break-Even)</option>
+            </select>
+          </div>
+          <div>
+            <label class="mb-1 block font-medium text-[#94A3B8]">Net P&amp;L ($) *</label>
+            <input type="number" step="any" id="pnlInput" required placeholder="e.g., 145.50" class="w-full rounded-lg border border-[#334155] bg-[#101828] px-3 py-2 font-mono text-sm text-[#F8FAFC] placeholder-[#64748B] focus:border-[#2563EB] focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label class="mb-1 block font-medium text-[#94A3B8]">Strategy *</label>
+            <input type="text" id="strategyInput" list="strategySuggestions" required placeholder="Strategy #1 - Liquidity Sweep" class="w-full rounded-lg border border-[#334155] bg-[#101828] px-3 py-2 text-sm text-[#F8FAFC] focus:border-[#2563EB] focus:outline-none" />
+            <datalist id="strategySuggestions">
+              <option value="Strategy #1 - Liquidity Sweep"></option>
+              <option value="Strategy #2 - Order Block"></option>
+              <option value="Strategy #3 - Breakout"></option>
+              <option value="Strategy #4 - Fibonacci Retracement"></option>
+            </datalist>
+          </div>
+          <div>
+            <label class="mb-1 block font-medium text-[#94A3B8]">Risk : Reward (R:R)</label>
+            <input type="text" id="rrInput" placeholder="e.g., 1:2.5" class="w-full rounded-lg border border-[#334155] bg-[#101828] px-3 py-2 font-mono text-sm text-[#F8FAFC] placeholder-[#64748B] focus:border-[#2563EB] focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Chart Screenshot Upload or URL -->
+        <div class="rounded-xl border border-[#334155] bg-[#101828] p-3">
+          <div class="mb-2 flex items-center justify-between">
+            <label class="font-medium text-[#F8FAFC]">Chart Setup Screenshot (Optional)</label>
+            <span class="text-[11px] text-[#94A3B8]">Auto-generates chart if left blank</span>
+          </div>
+          <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <label class="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-[#3B3B3B] bg-[#182230] px-3 py-2 text-xs text-[#94A3B8] hover:border-[#2ECC71] hover:text-[#F8FAFC] transition">
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              <span id="uploadFileLabel">Upload Image File</span>
+              <input type="file" id="chartFileInput" accept="image/*" class="hidden" onchange="handleChartFileUpload(event)" />
+            </label>
+            <input type="url" id="chartUrlInput" placeholder="Or paste image URL..." oninput="previewChartUrl()" class="rounded-lg border border-[#334155] bg-[#182230] px-3 py-2 text-xs text-[#F8FAFC] placeholder-[#64748B] focus:border-[#2563EB] focus:outline-none" />
+          </div>
+          <div id="formImagePreviewWrap" class="mt-2.5 hidden">
+            <img id="formImagePreview" src="" alt="Chart Preview" class="max-h-36 w-full rounded-lg border border-[#334155] object-cover" />
+            <button type="button" onclick="clearFormImage()" class="mt-1 text-[11px] text-[#E74C3C] hover:underline">Remove uploaded image</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="mb-1 block font-medium text-[#94A3B8]">Setup Reasoning &amp; Execution Notes</label>
+          <textarea id="notesInput" rows="3" placeholder="HTF bias, liquidity sweep confirmation, entry trigger, psychology notes..." class="w-full rounded-lg border border-[#334155] bg-[#101828] px-3 py-2 text-xs text-[#F8FAFC] placeholder-[#64748B] focus:border-[#2563EB] focus:outline-none"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeTradeModal()" class="rounded-lg border border-[#334155] bg-[#101828] px-4 py-2 text-xs font-medium text-[#94A3B8] hover:text-[#F8FAFC]">Cancel</button>
+          <button type="submit" class="rounded-lg bg-[#2563EB] px-5 py-2 text-xs font-semibold text-white hover:bg-[#1D4ED8]">Save Trade</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Trade Detail & Chart Inspector -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+    <div class="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#334155] bg-[#182230] shadow-2xl">
+      <div class="flex items-center justify-between border-b border-[#334155] px-5 py-4">
+        <div class="flex items-center gap-2.5">
+          <h3 id="detailPair" class="font-mono text-lg font-bold text-[#F8FAFC]">BTC/USDT</h3>
+          <span id="detailOutcomeBadge" class="rounded-md px-2 py-0.5 text-xs font-bold">WIN</span>
+          <span id="detailDirectionBadge" class="rounded-md border border-[#334155] bg-[#101828] px-2 py-0.5 text-xs text-[#94A3B8]">Long</span>
+        </div>
+        <button onclick="closeDetailModal()" class="rounded-lg p-1 text-[#94A3B8] hover:bg-[#334155] hover:text-[#F8FAFC]">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="space-y-4 p-5">
+        <div class="overflow-hidden rounded-xl border border-[#334155] bg-[#0B1220]">
+          <img id="detailChartImg" src="" alt="Trade Setup Chart" class="max-h-80 w-full object-contain" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 rounded-xl border border-[#334155] bg-[#101828] p-3.5 text-xs sm:grid-cols-4">
+          <div>
+            <div class="text-[#94A3B8]">Net P&amp;L</div>
+            <div id="detailPnl" class="mt-0.5 font-mono text-sm font-bold">+$0.00</div>
+          </div>
+          <div>
+            <div class="text-[#94A3B8]">Date</div>
+            <div id="detailDate" class="mt-0.5 font-mono text-sm text-[#F8FAFC]">2026-02-10</div>
+          </div>
+          <div>
+            <div class="text-[#94A3B8]">Risk : Reward</div>
+            <div id="detailRR" class="mt-0.5 font-mono text-sm text-[#F8FAFC]">1:2.5</div>
+          </div>
+          <div>
+            <div class="text-[#94A3B8]">Strategy</div>
+            <div id="detailStrategy" class="mt-0.5 truncate text-sm font-medium text-[#F8FAFC]">Strategy #1</div>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="mb-1.5 text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">Setup Notes &amp; Execution Review</h4>
+          <div id="detailNotes" class="whitespace-pre-line rounded-xl border border-[#334155] bg-[#101828] p-3.5 text-xs leading-relaxed text-[#CBD5E1]"></div>
+        </div>
+
+        <div class="flex items-center justify-between border-t border-[#334155] pt-3">
+          <button id="detailDeleteBtn" class="rounded-lg border border-[#E74C3C]/30 bg-[#E74C3C]/10 px-3.5 py-2 text-xs font-medium text-[#E74C3C] hover:bg-[#E74C3C]/20">Delete Trade</button>
+          <div class="flex items-center gap-2">
+            <button id="detailEditBtn" class="rounded-lg border border-[#334155] bg-[#263548] px-4 py-2 text-xs font-medium text-[#F8FAFC] hover:bg-[#323232]">Edit Trade</button>
+            <button onclick="closeDetailModal()" class="rounded-lg bg-[#F8FAFC] px-4 py-2 text-xs font-semibold text-[#101828] hover:bg-white">Done</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Reset / Clear Data Confirmation -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl border border-[#334155] bg-[#182230] p-5 shadow-2xl">
+      <h3 class="text-base font-semibold text-[#F8FAFC]">Manage Journal Data</h3>
+      <p class="mt-1.5 text-xs leading-relaxed text-[#94A3B8]">
+        Restore realistic sample trades to test the charts and calendar, or clear all trades to start your personal journal from scratch.
+      </p>
+      <div class="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-end">
+        <button onclick="closeResetModal()" class="rounded-lg border border-[#334155] bg-[#101828] px-3.5 py-2 text-xs font-medium text-[#94A3B8] hover:text-[#F8FAFC]">Cancel</button>
+        <button onclick="clearAllTrades()" class="rounded-lg border border-[#E74C3C]/40 bg-[#E74C3C]/15 px-3.5 py-2 text-xs font-semibold text-[#E74C3C] hover:bg-[#E74C3C]/25">Clear All Trades</button>
+        <button onclick="restoreSampleTrades()" class="rounded-lg bg-[#2ECC71] px-3.5 py-2 text-xs font-semibold text-[#111111] hover:bg-[#27ae60]">Restore Sample Data</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'notion_trading_journal_v1'; // Legacy single-workspace key; migrated on first account creation.
+    const ACCOUNTS_KEY = 'trading_journal_accounts_v1';
+    const SESSION_KEY = 'trading_journal_session_v2';
+    const DB_NAME = 'TradingJournalDB';
+    const DB_VERSION = 1;
+    let journalDB = null;
+    let storageMode = 'checking';
+    let saveQueue = Promise.resolve();
+    let activeUser = null;
+    let authMode = 'login';
+    let trades = [];
+    let currentTab = 'overview';
+    let calendarYear = 2026;
+    let calendarMonth = 1;
+    let uploadedChartBase64 = '';
+    let chartInstances = {};
+
+    function getLocalDateString(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    function setAutoDetectedTradeDate() {
+      document.getElementById('dateInput').value = getLocalDateString();
+    }
+
+    function generateCandlestickPreview(pair, outcome, direction, seed = 1) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 640;
+      canvas.height = 340;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#0B1220';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = '#1F2329';
+      ctx.lineWidth = 1;
+      for (let x = 40; x < canvas.width; x += 64) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvas.height);
+        ctx.stroke();
+      }
+      for (let y = 34; y < canvas.height; y += 52) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvas.width, y);
+        ctx.stroke();
+      }
+
+      let s = seed * 9301 + 49297;
+      const rand = () => {
+        s = (s * 1664525 + 1013904223) % 4294967296;
+        return s / 4294967296;
+      };
+
+      const candleCount = 34;
+      const entryIdx = 22;
+      let price = 175;
+      const candles = [];
+
+      for (let i = 0; i < candleCount; i++) {
+        let drift = 0;
+        if (i < entryIdx) {
+          drift = direction === 'Long' ? -0.9 : 0.9;
+        } else {
+          if (outcome === 'WIN') drift = direction === 'Long' ? 3.2 : -3.2;
+          else if (outcome === 'LOSS') drift = direction === 'Long' ? -2.8 : 2.8;
+          else drift = 0.1;
+        }
+        const open = price;
+        const close = open + drift + (rand() - 0.5) * 9;
+        const high = Math.max(open, close) + rand() * 6 + 1.5;
+        const low = Math.min(open, close) - rand() * 6 - 1.5;
+        candles.push({ open, close, high, low });
+        price = close;
+      }
+
+      const allPrices = candles.flatMap(c => [c.high, c.low]);
+      const minP = Math.min(...allPrices) - 6;
+      const maxP = Math.max(...allPrices) + 6;
+      const toY = (p) => canvas.height - 28 - ((p - minP) / (maxP - minP)) * (canvas.height - 64);
+
+      const entryCandle = candles[entryIdx];
+      const entryY = toY(entryCandle.open);
+      const boxX = 28 + entryIdx * 17.5;
+      const boxW = (candleCount - entryIdx) * 17.5;
+
+      const tpOffset = direction === 'Long' ? -68 : 68;
+      const slOffset = direction === 'Long' ? 36 : -36;
+
+      ctx.fillStyle = 'rgba(46, 204, 113, 0.16)';
+      ctx.fillRect(boxX, Math.min(entryY, entryY + tpOffset), boxW, Math.abs(tpOffset));
+      ctx.strokeStyle = 'rgba(46, 204, 113, 0.55)';
+      ctx.strokeRect(boxX, Math.min(entryY, entryY + tpOffset), boxW, Math.abs(tpOffset));
+
+      ctx.fillStyle = 'rgba(231, 76, 60, 0.16)';
+      ctx.fillRect(boxX, Math.min(entryY, entryY + slOffset), boxW, Math.abs(slOffset));
+      ctx.strokeStyle = 'rgba(231, 76, 60, 0.55)';
+      ctx.strokeRect(boxX, Math.min(entryY, entryY + slOffset), boxW, Math.abs(slOffset));
+
+      candles.forEach((c, idx) => {
+        const x = 28 + idx * 17.5;
+        const isBull = c.close >= c.open;
+        const color = isBull ? '#2ECC71' : '#E74C3C';
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 1.4;
+
+        ctx.beginPath();
+        ctx.moveTo(x + 5, toY(c.high));
+        ctx.lineTo(x + 5, toY(c.low));
+        ctx.stroke();
+
+        const yTop = toY(Math.max(c.open, c.close));
+        const bodyH = Math.max(2.5, Math.abs(toY(c.open) - toY(c.close)));
+        ctx.fillRect(x + 1, yTop, 8, bodyH);
+      });
+
+      ctx.fillStyle = '#F8FAFC';
+      ctx.font = 'bold 14px Inter, sans-serif';
+      ctx.fillText(`${pair} · 15m`, 16, 24);
+
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = '11px JetBrains Mono, monospace';
+      ctx.fillText(`${direction.toUpperCase()} SETUP`, 16, 40);
+
+      return canvas.toDataURL('image/png');
+    }
+
+    function getDefaultTrades() {
+      const baseSamples = [
+        {
+          id: 't-101',
+          pair: 'WLF2/USDT',
+          date: '2026-02-01',
+          direction: 'Long',
+          outcome: 'WIN',
+          strategy: 'Strategy #1 - Liquidity Sweep',
+          pnl: 85.00,
+          rr: '1:2.8',
+          notes: 'Swept Asian session lows into 4H demand zone. Clean 15m market structure shift with strong volume expansion.',
+          seed: 11
+        },
+        {
+          id: 't-102',
+          pair: 'DOGE/USDT',
+          date: '2026-02-02',
+          direction: 'Long',
+          outcome: 'WIN',
+          strategy: 'Strategy #2 - Order Block',
+          pnl: 132.40,
+          rr: '1:3.1',
+          notes: 'Retest of bullish 1H order block after NY open liquidity grab. Scaled 50% at 2R and trailed remainder.',
+          seed: 22
+        },
+        {
+          id: 't-103',
+          pair: 'CRO/USDT',
+          date: '2026-02-03',
+          direction: 'Short',
+          outcome: 'LOSS',
+          strategy: 'Strategy #3 - Breakout',
+          pnl: -44.00,
+          rr: '1:2.0',
+          notes: 'Entered early before candle close below range support; got wicked out on fakeout before actual move.',
+          seed: 33
+        },
+        {
+          id: 't-104',
+          pair: 'HYPE/USDT',
+          date: '2026-02-04',
+          direction: 'Long',
+          outcome: 'WIN',
+          strategy: 'Strategy #1 - Liquidity Sweep',
+          pnl: 173.00,
+          rr: '1:3.5',
+          notes: 'Textbook London killzone sweep + FVG entry. Held calmly to opposing daily highs.',
+          seed: 44
+        },
+        {
+          id: 't-105',
+          pair: 'AAVE/USDT',
+          date: '2026-02-05',
+          direction: 'Long',
+          outcome: 'WIN',
+          strategy: 'Strategy #1 - Liquidity Sweep',
+          pnl: 64.20,
+          rr: '1:2.2',
+          notes: 'Higher low formed on 30m timeframe above VWAP. Clean continuation into London close.',
+          seed: 55
+        },
+        {
+          id: 't-106',
+          pair: 'ETH/USDT',
+          date: '2026-02-06',
+          direction: 'Short',
+          outcome: 'LOSS',
+          strategy: 'Strategy #2 - Order Block',
+          pnl: -38.50,
+          rr: '1:2.5',
+          notes: 'Shorted bearish breaker into strong BTC momentum. Need to respect BTC correlation filter.',
+          seed: 66
+        },
+        {
+          id: 't-107',
+          pair: 'SEI/USDT',
+          date: '2026-02-08',
+          direction: 'Long',
+          outcome: 'WIN',
+          strategy: 'Strategy #3 - Breakout',
+          pnl: 96.00,
+          rr: '1:2.4',
+          notes: 'Multi-day triangle compression breakout with retest of breakout level.',
+          seed: 77
+        },
+        {
+          id: 't-108',
+          pair: 'XLM/USDT',
+          date: '2026-02-09',
+          direction: 'Short',
+          outcome: 'LOSS',
+          strategy: 'Strategy #1 - Liquidity Sweep',
+          pnl: -29.40,
+          rr: '1:2.0',
+          notes: 'Stopped out by 2 ticks before drop. Stop placement was slightly too tight inside volatility.',
+          seed: 88
+        },
+        {
+          id: 't-109',
+          pair: 'ONDO/USDT',
+          date: '2026-02-14',
+          direction: 'Long',
+          outcome: 'WIN',
+          strategy: 'Strategy #1 - Liquidity Sweep',
+          pnl: 118.50,
+          rr: '1:3.0',
+          notes: 'Equal lows swept right at psychological support. Quick impulsive expansion to TP.',
+          seed: 99
+        },
+        {
+          id: 't-110',
+          pair: 'BTC/USDT',
+          date: '2026-02-16',
+          direction: 'Long',
+          outcome: 'BE',
+          strategy: 'Strategy #2 - Order Block',
+          pnl: 0.00,
+          rr: '1:2.5',
+          notes: 'Moved stop to break-even at +1.5R ahead of CPI release; tagged out cleanly with zero loss.',
+          seed: 105
+        }
+      ];
+
+      return baseSamples.map(t => ({
+        ...t,
+        chartImage: generateCandlestickPreview(t.pair, t.outcome, t.direction, t.seed)
+      }));
+    }
+
+    function safeLocalGet(key) { try { return localStorage.getItem(key); } catch (_) { return null; } }
+    function safeLocalSet(key, value) { try { localStorage.setItem(key, value); return true; } catch (_) { return false; } }
+    function safeLocalRemove(key) { try { localStorage.removeItem(key); } catch (_) {} }
+
+    function openJournalDB() {
+      return new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) return reject(new Error('IndexedDB is unavailable'));
+        let request;
+        try { request = indexedDB.open(DB_NAME, DB_VERSION); } catch (e) { reject(e); return; }
+        request.onupgradeneeded = () => {
+          const db = request.result;
+          if (!db.objectStoreNames.contains('accounts')) db.createObjectStore('accounts', { keyPath: 'id' });
+          if (!db.objectStoreNames.contains('trades')) db.createObjectStore('trades', { keyPath: 'userId' });
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error || new Error('Could not open database'));
+        request.onblocked = () => reject(new Error('Database is blocked by another open tab'));
+      });
+    }
+    function dbRequest(store, mode, operation) {
+      return new Promise((resolve, reject) => {
+        if (!journalDB) return reject(new Error('Database is not ready'));
+        let tx;
+        try { tx = journalDB.transaction(store, mode); } catch (e) { reject(e); return; }
+        let result;
+        const req = operation(tx.objectStore(store));
+        req.onsuccess = () => { result = req.result; };
+        req.onerror = () => reject(req.error || new Error('Database operation failed'));
+        tx.oncomplete = () => resolve(result);
+        tx.onerror = () => reject(tx.error || new Error('Database transaction failed'));
+        tx.onabort = () => reject(tx.error || new Error('Database transaction aborted'));
+      });
+    }
+    async function getAccounts() {
+      if (journalDB) {
+        try { return (await dbRequest('accounts', 'readonly', store => store.getAll())) || []; } catch (_) {}
+      }
+      try { const value = JSON.parse(safeLocalGet(ACCOUNTS_KEY) || '[]'); return Array.isArray(value) ? value : []; }
+      catch (_) { return []; }
+    }
+    async function saveAccounts(accounts) {
+      if (journalDB) {
+        try {
+          const tx = journalDB.transaction('accounts', 'readwrite');
+          const store = tx.objectStore('accounts');
+          const done = new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});
+          accounts.forEach(a => store.put(a));
+          await done;
+          safeLocalSet(ACCOUNTS_KEY, JSON.stringify(accounts));
+          return;
+        } catch (_) { /* use local fallback below */ }
+      }
+      if (!safeLocalSet(ACCOUNTS_KEY, JSON.stringify(accounts))) throw new Error('Storage is blocked. Open this app in Chrome and allow site data.');
+    }
+    async function readUserTrades(userId) {
+      if (journalDB) {
+        try { const record = await dbRequest('trades', 'readonly', store => store.get(userId)); if (record) return Array.isArray(record.items) ? record.items : []; } catch (_) {}
+      }
+      try { const parsed=JSON.parse(safeLocalGet(userStorageKey(userId)) || '[]'); return Array.isArray(parsed) ? parsed : []; } catch (_) { return []; }
+    }
+    async function writeUserTrades(userId, items) {
+      const clean = Array.isArray(items) ? items : [];
+      if (journalDB) {
+        try { await dbRequest('trades', 'readwrite', store => store.put({ userId, items: clean, updatedAt: new Date().toISOString() })); safeLocalSet(userStorageKey(userId), JSON.stringify(clean)); return true; } catch (_) {}
+      }
+      if (!safeLocalSet(userStorageKey(userId), JSON.stringify(clean))) throw new Error('Browser storage is full or blocked. Export a backup and free storage.');
+      return true;
+    }
+    async function migrateLegacyStorage() {
+      const rawAccounts = safeLocalGet(ACCOUNTS_KEY);
+      let accounts=[]; try { accounts=JSON.parse(rawAccounts || '[]'); } catch (_) { accounts=[]; }
+      if (!Array.isArray(accounts)) accounts=[];
+      if (journalDB) {
+        for (const account of accounts) {
+          if (!account || !account.id) continue;
+          try { const exists=await dbRequest('accounts','readonly',st=>st.get(account.id)); if (!exists) await dbRequest('accounts','readwrite',st=>st.put(account)); } catch (_) {}
+          const raw=safeLocalGet(userStorageKey(account.id));
+          if (raw) { try { const items=JSON.parse(raw); const exists=await dbRequest('trades','readonly',st=>st.get(account.id)); if (!exists && Array.isArray(items)) await dbRequest('trades','readwrite',st=>st.put({userId:account.id,items,updatedAt:new Date().toISOString()})); } catch (_) {} }
+        }
+        const legacy=safeLocalGet(STORAGE_KEY);
+        if (legacy && accounts.length && !safeLocalGet(userStorageKey(accounts[0].id))) {
+          try { const items=JSON.parse(legacy); if(Array.isArray(items)) await writeUserTrades(accounts[0].id,items); } catch (_) {}
+        }
+      }
+      if (!rawAccounts && accounts.length===0) storageMode='IndexedDB';
+      else storageMode=journalDB ? 'IndexedDB + migrated local backup' : 'Browser local storage';
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      const registering = mode === 'register';
+      document.getElementById('authTitle').textContent = registering ? 'Create your account' : 'Welcome back';
+      document.getElementById('authSubtitle').textContent = registering ? 'Create a local account to keep your journal separated.' : 'Sign in to open your private journal on this device.';
+      document.getElementById('authUsernameWrap').classList.remove('hidden');
+      document.getElementById('authConfirmWrap').classList.toggle('hidden', !registering);
+      document.getElementById('authUsername').required = true;
+      document.getElementById('authConfirm').required = registering;
+      document.getElementById('authPassword').autocomplete = registering ? 'new-password' : 'current-password';
+      document.getElementById('authSubmit').textContent = registering ? 'Create account' : 'Sign in';
+      document.getElementById('authSwitch').textContent = registering ? 'Already have an account? Sign in' : 'Create a new account';
+      document.getElementById('authMessage').textContent = '';
+    }
+
+    function toggleAuthMode() { setAuthMode(authMode === 'login' ? 'register' : 'login'); }
+
+    function bytesToBase64(bytes) {
+      let binary = ''; bytes.forEach(byte => binary += String.fromCharCode(byte));
+      return btoa(binary);
+    }
+
+    // Pure-JavaScript SHA-256 fallback allows local HTML files to work in browsers
+    // where WebCrypto subtle is unavailable (some Android file:// viewers).
+    function sha256Bytes(input) {
+      const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+      const data = Array.from(input); const bitLen = data.length * 8; data.push(0x80);
+      while ((data.length % 64) !== 56) data.push(0);
+      const hi = Math.floor(bitLen / 0x100000000), lo = bitLen >>> 0;
+      for (let i=3;i>=0;i--) data.push((hi >>> (i*8)) & 255);
+      for (let i=3;i>=0;i--) data.push((lo >>> (i*8)) & 255);
+      let H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+      const rotr=(x,n)=>(x>>>n)|(x<<(32-n));
+      for(let off=0;off<data.length;off+=64){
+        const w=new Uint32Array(64);
+        for(let i=0;i<16;i++){const j=off+i*4;w[i]=((data[j]<<24)|(data[j+1]<<16)|(data[j+2]<<8)|data[j+3])>>>0;}
+        for(let i=16;i<64;i++){const a=w[i-15],b=w[i-2],s0=rotr(a,7)^rotr(a,18)^(a>>>3),s1=rotr(b,17)^rotr(b,19)^(b>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)>>>0;}
+        let [a,b,c,d,e,f,g,h]=H;
+        for(let i=0;i<64;i++){const S1=rotr(e,6)^rotr(e,11)^rotr(e,25),ch=(e&f)^(~e&g),t1=(h+S1+ch+K[i]+w[i])>>>0,S0=rotr(a,2)^rotr(a,13)^rotr(a,22),maj=(a&b)^(a&c)^(b&c),t2=(S0+maj)>>>0;h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0;}
+        H=H.map((v,i)=>(v+[a,b,c,d,e,f,g,h][i])>>>0);
+      }
+      const out=new Uint8Array(32); H.forEach((v,i)=>{out[i*4]=v>>>24;out[i*4+1]=v>>>16;out[i*4+2]=v>>>8;out[i*4+3]=v;}); return out;
+    }
+    function hmacSha256(key, message) {
+      let k=Array.from(key); if(k.length>64) k=Array.from(sha256Bytes(k));
+      while(k.length<64) k.push(0);
+      const inner=k.map(v=>v^0x36), outer=k.map(v=>v^0x5c);
+      return sha256Bytes(outer.concat(Array.from(sha256Bytes(inner.concat(Array.from(message))))));
+    }
+    async function pbkdf2Sha256Async(passwordBytes, saltBytes, iterations) {
+      const block=saltBytes.concat([0,0,0,1]); let u=hmacSha256(passwordBytes,block), out=Array.from(u);
+      for(let i=1;i<iterations;i++){u=hmacSha256(passwordBytes,u);for(let j=0;j<32;j++)out[j]^=u[j]; if(i%2000===0) await new Promise(resolve=>setTimeout(resolve,0));}
+      return new Uint8Array(out);
+    }
+    function randomBytes(length) {
+      const out=new Uint8Array(length);
+      if(!window.crypto || typeof crypto.getRandomValues!=='function') throw new Error('Secure random generator unavailable. Open this app in an updated Chrome browser.');
+      crypto.getRandomValues(out);
+      return out;
+    }
+    function makeAccountId() {
+      if(window.crypto && typeof crypto.randomUUID==='function') return 'u-'+crypto.randomUUID();
+      return 'u-'+Array.from(randomBytes(16),b=>b.toString(16).padStart(2,'0')).join('');
+    }
+    async function hashPassword(password, saltBase64) {
+      const salt = saltBase64 ? Uint8Array.from(atob(saltBase64), c => c.charCodeAt(0)) : randomBytes(16);
+      const passwordBytes = new TextEncoder().encode(password);
+      let digest;
+      if (window.crypto && crypto.subtle) {
+        try {
+          const material = await crypto.subtle.importKey('raw', passwordBytes, 'PBKDF2', false, ['deriveBits']);
+          const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 210000, hash: 'SHA-256' }, material, 256);
+          digest = new Uint8Array(bits);
+        } catch (_) { digest = await pbkdf2Sha256Async(Array.from(passwordBytes), Array.from(salt), 210000); }
+      } else {
+        // Yield periodically so the page remains responsive on mobile devices.
+        digest = await pbkdf2Sha256Async(Array.from(passwordBytes), Array.from(salt), 210000);
+      }
+      return { salt: bytesToBase64(salt), hash: bytesToBase64(digest) };
+    }
+
+    async function handleAuthSubmit(event) {
+      event.preventDefault();
+      const message=document.getElementById('authMessage'), button=document.getElementById('authSubmit');
+      message.textContent=''; button.disabled=true; button.textContent='Please wait…';
+      try {
+        const password=document.getElementById('authPassword').value;
+        const accounts=await getAccounts();
+        if(authMode==='register') {
+          const username=document.getElementById('authUsername').value.trim();
+          const normalized=username.toLowerCase();
+          const confirm=document.getElementById('authConfirm').value;
+          if(!/^[a-zA-Z0-9._-]{3,32}$/.test(username)) throw new Error('Username must be 3–32 characters: letters, numbers, dot, dash or underscore.');
+          if(accounts.some(a=>String(a?.username||'').toLowerCase()===normalized)) throw new Error('That username already exists on this browser.');
+          if(password.length<8) throw new Error('Use a password with at least 8 characters.');
+          if(password!==confirm) throw new Error('The passwords do not match.');
+          const credentials=await hashPassword(password);
+          const account={id:makeAccountId(),username,salt:credentials.salt,passwordHash:credentials.hash,createdAt:new Date().toISOString()};
+          accounts.push(account);
+          await saveAccounts(accounts);
+          activeUser=account;
+          const legacy=safeLocalGet(STORAGE_KEY);
+          let oldTrades=[];
+          if(legacy) { try { const old=JSON.parse(legacy); oldTrades=Array.isArray(old)?old:[]; } catch (_) {} }
+          await writeUserTrades(account.id,oldTrades);
+          safeLocalRemove(STORAGE_KEY);
+          if(!safeLocalSet(SESSION_KEY,account.id)) throw new Error('Account created, but browser cannot save login session. Allow site storage, then sign in.');
+          await enterWorkspace();
+        } else {
+          const username=document.getElementById('authUsername').value.trim().toLowerCase();
+          const account=accounts.find(a=>String(a?.username||'').toLowerCase()===username);
+          if(!account) throw new Error('Account not found. Check username or create an account.');
+          if(!account.salt || !account.passwordHash) throw new Error('This account record is incomplete. Restore a valid backup or create a new account.');
+          const result=await hashPassword(password,account.salt);
+          if(result.hash!==account.passwordHash) throw new Error('Incorrect password.');
+          activeUser=account;
+          safeLocalSet(SESSION_KEY,account.id);
+          await enterWorkspace();
+        }
+      } catch(error) { message.textContent=error.message||'Could not complete account action.'; }
+      finally { button.disabled=false; button.textContent=authMode==='register'?'Create account':'Sign in'; }
+    }
+
+    function userStorageKey(userId) { return 'trading_journal_trades_v2_' + userId; }
+
+    async function enterWorkspace() {
+      if(!activeUser) return;
+      document.body.classList.remove('auth-locked');
+      document.getElementById('activeAccountName').textContent=activeUser.username;
+      try { trades=await readUserTrades(activeUser.id); }
+      catch(error) { trades=[]; showToast('Could not read saved trades. Check browser storage.', 'error'); }
+      setAutoDetectedTradeDate(); jumpToLatestTradeMonth(); renderAll();
+      const status=document.getElementById('storageStatus');
+      if(status) status.textContent=storageMode==='IndexedDB'?'IndexedDB storage':storageMode;
+    }
+    async function logoutAccount() {
+      safeLocalRemove(SESSION_KEY); safeLocalRemove(SESSION_KEY.replace('_v2','_v1'));
+      activeUser=null; trades=[]; document.body.classList.add('auth-locked');
+      document.getElementById('authForm').reset();
+      const accounts=await getAccounts(); setAuthMode(accounts.length?'login':'register');
+      document.getElementById('authMessage').textContent='You have been signed out.';
+    }
+    async function initApp() {
+      try { journalDB=await openJournalDB(); storageMode='IndexedDB'; }
+      catch (_) { journalDB=null; storageMode='Browser local storage fallback'; }
+      await migrateLegacyStorage();
+      const accounts=await getAccounts();
+      const sessionId=safeLocalGet(SESSION_KEY) || safeLocalGet('trading_journal_session_v1');
+      activeUser=accounts.find(a=>a && a.id===sessionId)||null;
+      if(activeUser) { safeLocalSet(SESSION_KEY,activeUser.id); await enterWorkspace(); }
+      else { document.body.classList.add('auth-locked'); setAuthMode(accounts.length?'login':'register'); }
+    }
+    function persistTrades() {
+      if(!activeUser) return Promise.resolve(false);
+      const userId=activeUser.id, snapshot=JSON.parse(JSON.stringify(trades));
+      saveQueue=saveQueue.then(()=>writeUserTrades(userId,snapshot)).then(()=>true).catch(error=>{console.error('Could not save journal data.',error);showToast(error.message||'Could not save data. Export a backup.', 'error');return false;});
+      return saveQueue;
+    }
+
+    function showToast(msg, type = 'success') {
+      const toast = document.getElementById('toast');
+      const dot = document.getElementById('toastDot');
+      const label = document.getElementById('toastMsg');
+      label.textContent = msg;
+      dot.className = `h-2 w-2 rounded-full ${type === 'error' ? 'bg-[#E74C3C]' : 'bg-[#2ECC71]'}`;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2600);
+    }
+
+    function formatCurrency(val) {
+      const num = Number(val) || 0;
+      const sign = num > 0 ? '+' : num < 0 ? '-' : '';
+      return `${sign}$${Math.abs(num).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      const tabs = ['overview', 'gallery', 'calendar', 'analytics', 'table'];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`tab-${t}`);
+        if (btn) {
+          btn.className = t === tab
+            ? 'tab-active flex shrink-0 items-center gap-1.5 py-2.5 transition'
+            : 'tab-inactive flex shrink-0 items-center gap-1.5 py-2.5 transition';
+        }
+      });
+
+      const sections = {
+        gallery: document.getElementById('section-gallery'),
+        analytics: document.getElementById('section-analytics'),
+        calendar: document.getElementById('section-calendar'),
+        table: document.getElementById('section-table')
+      };
+
+      if (tab === 'overview') {
+        Object.values(sections).forEach(sec => sec.classList.remove('hidden'));
+      } else {
+        Object.entries(sections).forEach(([key, sec]) => {
+          if (key === tab) sec.classList.remove('hidden');
+          else sec.classList.add('hidden');
+        });
+      }
+
+      if (tab === 'overview' || tab === 'analytics') {
+        requestAnimationFrame(() => renderCharts());
+      }
+    }
+
+    function syncStrategyFilters() {
+      const strategies = [...new Set(trades.map(t => t.strategy).filter(Boolean))].sort();
+      const gallerySel = document.getElementById('galleryStrategyFilter');
+      const tableSel = document.getElementById('tableStrategyFilter');
+
+      const prevGallery = gallerySel.value;
+      const prevTable = tableSel.value;
+
+      gallerySel.innerHTML = `<option value="ALL">All Strategies</option>` +
+        strategies.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+
+      tableSel.innerHTML = `<option value="ALL">Strategy: All</option>` +
+        strategies.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+
+      if (strategies.includes(prevGallery)) gallerySel.value = prevGallery;
+      if (strategies.includes(prevTable)) tableSel.value = prevTable;
+    }
+
+    function renderAll() {
+      syncStrategyFilters();
+      renderKPIs();
+      renderGallery();
+      renderCalendar();
+      renderTable();
+      renderCharts();
+    }
+
+    function renderKPIs() {
+      const total = trades.length;
+      const wins = trades.filter(t => t.outcome === 'WIN');
+      const losses = trades.filter(t => t.outcome === 'LOSS');
+      const bes = trades.filter(t => t.outcome === 'BE');
+
+      const netPnl = trades.reduce((acc, t) => acc + Number(t.pnl || 0), 0);
+      const grossProfit = trades.filter(t => Number(t.pnl) > 0).reduce((acc, t) => acc + Number(t.pnl), 0);
+      const grossLoss = Math.abs(trades.filter(t => Number(t.pnl) < 0).reduce((acc, t) => acc + Number(t.pnl), 0));
+
+      const decidedTrades = wins.length + losses.length;
+      const winRate = decidedTrades > 0 ? ((wins.length / decidedTrades) * 100).toFixed(1) : '0.0';
+      const profitFactor = grossLoss > 0 ? (grossProfit / grossLoss).toFixed(2) : (grossProfit > 0 ? '∞' : '0.00');
+      const avgTrade = total > 0 ? netPnl / total : 0;
+
+      const pnlEl = document.getElementById('kpiNetPnl');
+      pnlEl.textContent = formatCurrency(netPnl);
+      pnlEl.className = `mt-2 font-mono text-xl font-bold tracking-tight sm:text-2xl ${
+        netPnl > 0 ? 'text-[#2ECC71]' : netPnl < 0 ? 'text-[#E74C3C]' : 'text-[#F8FAFC]'
+      }`;
+      document.getElementById('kpiPnlSub').textContent = `Across ${total} logged trade${total === 1 ? '' : 's'}`;
+
+      document.getElementById('kpiWinRate').textContent = `${winRate}%`;
+      document.getElementById('kpiWinLossCount').textContent = `${wins.length}W · ${losses.length}L · ${bes.length}BE`;
+
+      document.getElementById('kpiTotalTrades').textContent = total;
+      document.getElementById('kpiAvgTrade').textContent = `Avg P&L: ${formatCurrency(avgTrade)}`;
+
+      document.getElementById('kpiProfitFactor').textContent = profitFactor;
+      document.getElementById('kpiGrossSplit').textContent = `+$${grossProfit.toFixed(0)} / -$${grossLoss.toFixed(0)}`;
+
+      const stratMap = {};
+      trades.forEach(t => {
+        const key = t.strategy || 'Unspecified';
+        stratMap[key] = (stratMap[key] || 0) + Number(t.pnl || 0);
+      });
+      let bestStrat = '—';
+      let bestStratPnl = -Infinity;
+      Object.entries(stratMap).forEach(([strat, val]) => {
+        if (val > bestStratPnl) {
+          bestStratPnl = val;
+          bestStrat = strat;
+        }
+      });
+
+      const bestEl = document.getElementById('kpiBestStrategy');
+      const bestPnlEl = document.getElementById('kpiBestStrategyPnl');
+      if (total === 0) {
+        bestEl.textContent = '—';
+        bestPnlEl.textContent = '$0.00 net';
+        bestPnlEl.className = 'mt-1 font-mono text-[11px] text-[#94A3B8]';
+      } else {
+        bestEl.textContent = bestStrat.replace(/^Strategy #\d+\s*-\s*/i, '');
+        bestEl.title = bestStrat;
+        bestPnlEl.textContent = `${formatCurrency(bestStratPnl)} net`;
+        bestPnlEl.className = `mt-1 font-mono text-[11px] ${bestStratPnl >= 0 ? 'text-[#2ECC71]' : 'text-[#E74C3C]'}`;
+      }
+    }
+
+    function renderGallery() {
+      const grid = document.getElementById('galleryGrid');
+      const filter = document.getElementById('galleryStrategyFilter').value;
+      const sorted = [...trades]
+        .filter(t => filter === 'ALL' || t.strategy === filter)
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      document.getElementById('galleryCountBadge').textContent = sorted.length;
+
+      if (sorted.length === 0) {
+        grid.innerHTML = `
+          <div class="notion-card col-span-full flex flex-col items-center justify-center p-10 text-center">
+            <div class="text-2xl">📭</div>
+            <p class="mt-2 text-sm font-medium text-[#F8FAFC]">No setups match this filter</p>
+            <p class="mt-1 text-xs text-[#94A3B8]">Click "+ Log New Trade" to add a chart setup to your journal.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = sorted.map(trade => {
+        const badgeStyle = getOutcomeBadgeStyle(trade.outcome);
+        const pnlColor = Number(trade.pnl) > 0 ? 'text-[#2ECC71]' : Number(trade.pnl) < 0 ? 'text-[#E74C3C]' : 'text-[#F39C12]';
+        const imgSrc = trade.chartImage || generateCandlestickPreview(trade.pair, trade.outcome, trade.direction, trade.pair.length);
+
+        return `
+          <article onclick="openDetailModal('${trade.id}')" class="notion-card notion-card-hover group cursor-pointer overflow-hidden flex flex-col">
+            <div class="relative h-44 w-full overflow-hidden border-b border-[#334155] bg-[#0B1220]">
+              <img src="${imgSrc}" alt="${escapeHtml(trade.pair)} chart" class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]" onerror="this.src='https://placehold.co/640x340/191919/9B9A97?text=Chart+Preview'" />
+              <div class="absolute left-2.5 top-2.5 flex items-center gap-1.5">
+                <span class="rounded-md bg-black/75 px-2 py-0.5 font-mono text-[11px] font-semibold text-white backdrop-blur-sm">${escapeHtml(trade.direction)}</span>
+              </div>
+              <div class="absolute right-2.5 top-2.5">
+                <span class="rounded-md px-2 py-0.5 font-mono text-[11px] font-bold ${badgeStyle}">${trade.outcome}</span>
+              </div>
+            </div>
+
+            <div class="flex flex-1 flex-col justify-between p-4">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="font-mono text-sm font-bold text-[#F8FAFC]">${escapeHtml(trade.pair)}</h3>
+                  <span class="font-mono text-sm font-bold ${pnlColor}">${formatCurrency(trade.pnl)}</span>
+                </div>
+                <p class="mt-1 line-clamp-2 text-xs text-[#94A3B8]">${escapeHtml(trade.notes || 'No execution notes recorded.')}</p>
+              </div>
+
+              <div class="mt-3 flex items-center justify-between border-t border-[#263548] pt-2.5 text-[11px]">
+                <span class="max-w-[65%] truncate rounded bg-[#263548] px-2 py-0.5 text-[#CBD5E1]">${escapeHtml(trade.strategy)}</span>
+                <span class="font-mono text-[#94A3B8]">${formatShortDate(trade.date)}</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function changeMonth(delta) {
+      calendarMonth += delta;
+      if (calendarMonth > 11) {
+        calendarMonth = 0;
+        calendarYear++;
+      } else if (calendarMonth < 0) {
+        calendarMonth = 11;
+        calendarYear--;
+      }
+      renderCalendar();
+    }
+
+    function jumpToLatestTradeMonth() {
+      if (trades.length > 0) {
+        const latest = [...trades].sort((a, b) => (b.date || '').localeCompare(a.date || ''))[0];
+        if (latest && latest.date && latest.date.includes('-')) {
+          const [y, m] = latest.date.split('-').map(Number);
+          calendarYear = y;
+          calendarMonth = m - 1;
+        }
+      } else {
+        const now = new Date();
+        calendarYear = now.getFullYear();
+        calendarMonth = now.getMonth();
+      }
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const grid = document.getElementById('calendarGrid');
+      const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      document.getElementById('calendarMonthLabel').textContent = `${monthNames[calendarMonth]} ${calendarYear}`;
+
+      const firstDay = new Date(calendarYear, calendarMonth, 1).getDay();
+      const daysInMonth = new Date(calendarYear, calendarMonth + 1, 0).getDate();
+
+      const tradesByDate = {};
+      let monthNet = 0;
+      trades.forEach(t => {
+        if (!t.date) return;
+        if (!tradesByDate[t.date]) tradesByDate[t.date] = [];
+        tradesByDate[t.date].push(t);
+        const [ty, tm] = t.date.split('-').map(Number);
+        if (ty === calendarYear && tm - 1 === calendarMonth) {
+          monthNet += Number(t.pnl || 0);
+        }
+      });
+
+      const monthBadge = document.getElementById('calendarMonthPnl');
+      monthBadge.textContent = `Month: ${formatCurrency(monthNet)}`;
+      monthBadge.className = `rounded-md border border-[#334155] bg-[#101828] px-2.5 py-0.5 font-mono text-xs font-semibold ${
+        monthNet > 0 ? 'text-[#2ECC71]' : monthNet < 0 ? 'text-[#E74C3C]' : 'text-[#94A3B8]'
+      }`;
+
+      let html = '';
+      for (let i = 0; i < firstDay; i++) {
+        html += `<div class="min-h-[84px] rounded-xl border border-[#242424] bg-[#101828]/40 p-2 sm:min-h-[104px]"></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateStr = `${calendarYear}-${String(calendarMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const dayTrades = tradesByDate[dateStr] || [];
+        const dayPnl = dayTrades.reduce((s, t) => s + Number(t.pnl || 0), 0);
+
+        let cellBg = 'bg-[#101828] border-[#334155]';
+        if (dayTrades.length > 0) {
+          if (dayPnl > 0) cellBg = 'bg-[#2ECC71]/[0.08] border-[#2ECC71]/35';
+          else if (dayPnl < 0) cellBg = 'bg-[#E74C3C]/[0.08] border-[#E74C3C]/35';
+          else cellBg = 'bg-[#F39C12]/[0.08] border-[#F39C12]/35';
+        }
+
+        const badgesHtml = dayTrades.slice(0, 2).map(t => {
+          const pillColor = t.outcome === 'WIN'
+            ? 'bg-[#2ECC71]/20 text-[#2ECC71]'
+            : t.outcome === 'LOSS'
+              ? 'bg-[#E74C3C]/20 text-[#E74C3C]'
+              : 'bg-[#F39C12]/20 text-[#F39C12]';
+          return `
+            <div onclick="openDetailModal('${t.id}')" class="cursor-pointer truncate rounded px-1.5 py-0.5 font-mono text-[10px] font-medium ${pillColor} hover:brightness-110">
+              ${escapeHtml(t.pair.split('/')[0])} ${formatCurrency(t.pnl).replace('.00', '')}
+            </div>
+          `;
+        }).join('');
+
+        const moreHtml = dayTrades.length > 2
+          ? `<div class="text-[10px] text-[#94A3B8]">+${dayTrades.length - 2} more</div>`
+          : '';
+
+        html += `
+          <div class="min-h-[84px] rounded-xl border p-1.5 sm:min-h-[104px] sm:p-2 flex flex-col justify-between transition ${cellBg}">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs font-medium ${dayTrades.length ? 'text-[#F8FAFC]' : 'text-[#64748B]'}">${day}</span>
+              ${dayTrades.length > 0 ? `<span class="hidden font-mono text-[10px] font-bold sm:inline ${dayPnl > 0 ? 'text-[#2ECC71]' : dayPnl < 0 ? 'text-[#E74C3C]' : 'text-[#F39C12]'}">${formatCurrency(dayPnl).replace('.00', '')}</span>` : ''}
+            </div>
+            <div class="mt-1 space-y-1">
+              ${badgesHtml}
+              ${moreHtml}
+            </div>
+          </div>
+        `;
+      }
+
+      grid.innerHTML = html;
+    }
+
+    function applyQuickDatePreset(preset) {
+      const todayStr = getLocalDateString(0);
+      if (preset === 'today') {
+        document.getElementById('startDateFilter').value = todayStr;
+        document.getElementById('endDateFilter').value = todayStr;
+      } else if (preset === '7d') {
+        document.getElementById('startDateFilter').value = getLocalDateString(-6);
+        document.getElementById('endDateFilter').value = todayStr;
+      } else if (preset === '30d') {
+        document.getElementById('startDateFilter').value = getLocalDateString(-29);
+        document.getElementById('endDateFilter').value = todayStr;
+      }
+      renderTable();
+    }
+
+    function clearDateFilters() {
+      document.getElementById('startDateFilter').value = '';
+      document.getElementById('endDateFilter').value = '';
+      renderTable();
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('tradeTableBody');
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const startDate = document.getElementById('startDateFilter').value;
+      const endDate = document.getElementById('endDateFilter').value;
+      const outcomeFilter = document.getElementById('outcomeFilter').value;
+      const stratFilter = document.getElementById('tableStrategyFilter').value;
+
+      const filtered = [...trades]
+        .filter(t => {
+          const matchesQuery = !query ||
+            (t.pair && t.pair.toLowerCase().includes(query)) ||
+            (t.notes && t.notes.toLowerCase().includes(query)) ||
+            (t.strategy && t.strategy.toLowerCase().includes(query));
+          const matchesStart = !startDate || t.date >= startDate;
+          const matchesEnd = !endDate || t.date <= endDate;
+          const matchesOutcome = outcomeFilter === 'ALL' || t.outcome === outcomeFilter;
+          const matchesStrat = stratFilter === 'ALL' || t.strategy === stratFilter;
+          return matchesQuery && matchesStart && matchesEnd && matchesOutcome && matchesStrat;
+        })
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      document.getElementById('tableCountBadge').textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="px-4 py-10 text-center text-xs text-[#94A3B8]">
+              No trades found matching your current search or filter criteria.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(t => {
+        const badgeStyle = getOutcomeBadgeStyle(t.outcome);
+        const pnlColor = Number(t.pnl) > 0 ? 'text-[#2ECC71]' : Number(t.pnl) < 0 ? 'text-[#E74C3C]' : 'text-[#F39C12]';
+        return `
+          <tr class="hover:bg-[#252525] transition">
+            <td class="px-4 py-3 font-mono font-semibold text-[#F8FAFC]">
+              <button onclick="openDetailModal('${t.id}')" class="hover:text-[#2ECC71] hover:underline">${escapeHtml(t.pair)}</button>
+            </td>
+            <td class="px-4 py-3 font-mono text-[#94A3B8]">${t.date}</td>
+            <td class="px-4 py-3">
+              <span class="rounded border border-[#334155] bg-[#101828] px-2 py-0.5 text-[11px] ${t.direction === 'Long' ? 'text-[#2ECC71]' : 'text-[#E74C3C]'}">${t.direction}</span>
+            </td>
+            <td class="px-4 py-3">
+              <span class="rounded px-2 py-0.5 font-mono text-[11px] font-bold ${badgeStyle}">${t.outcome}</span>
+            </td>
+            <td class="px-4 py-3 text-[#CBD5E1]">${escapeHtml(t.strategy)}</td>
+            <td class="px-4 py-3 font-mono text-[#94A3B8]">${escapeHtml(t.rr || '—')}</td>
+            <td class="px-4 py-3 text-right font-mono font-bold ${pnlColor}">${formatCurrency(t.pnl)}</td>
+            <td class="px-4 py-3 text-right">
+              <div class="inline-flex items-center gap-1.5">
+                <button onclick="openDetailModal('${t.id}')" title="View Chart & Notes" class="rounded p-1 text-[#94A3B8] hover:bg-[#303030] hover:text-[#F8FAFC]">👁️</button>
+                <button onclick="openTradeModal('${t.id}')" title="Edit Trade" class="rounded p-1 text-[#94A3B8] hover:bg-[#303030] hover:text-[#F8FAFC]">✏️</button>
+                <button onclick="deleteTrade('${t.id}')" title="Delete Trade" class="rounded p-1 text-[#94A3B8] hover:bg-[#E74C3C]/20 hover:text-[#E74C3C]">🗑️</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // 5. Performance & Edge Analytics Charts (Chart.js with fallback & safe lifecycle)
+    function renderCharts() {
+      const statusBadge = document.getElementById('analyticsStatusBadge');
+
+      if (typeof Chart === 'undefined') {
+        if (statusBadge) {
+          statusBadge.textContent = 'Chart library failed to load — check internet connection';
+          statusBadge.className = 'text-xs text-[#E74C3C]';
+        }
+        return;
+      }
+
+      const analyticsSection = document.getElementById('section-analytics');
+      if (analyticsSection && analyticsSection.classList.contains('hidden')) {
+        return;
+      }
+
+      const sortedAsc = [...trades].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+
+      // Destroy previous chart instances safely
+      ['equity', 'daily', 'outcome', 'strategy'].forEach(key => {
+        if (chartInstances[key]) {
+          try {
+            chartInstances[key].destroy();
+          } catch (e) {}
+          chartInstances[key] = null;
+        }
+      });
+
+      const commonGrid = { color: '#263548' };
+      const commonTicks = { color: '#94A3B8', font: { family: 'JetBrains Mono, monospace', size: 10 } };
+
+      // A) Cumulative Equity Curve
+      let runningPnl = 0;
+      const equityLabels = sortedAsc.map(t => formatShortDate(t.date));
+      const equityData = sortedAsc.map(t => {
+        runningPnl += Number(t.pnl || 0);
+        return Number(runningPnl.toFixed(2));
+      });
+
+      const eqBadge = document.getElementById('equityBadge');
+      if (eqBadge) {
+        eqBadge.textContent = formatCurrency(runningPnl);
+        eqBadge.className = `rounded-md px-2 py-0.5 font-mono text-xs font-semibold ${
+          runningPnl >= 0 ? 'bg-[#2ECC71]/15 text-[#2ECC71]' : 'bg-[#E74C3C]/15 text-[#E74C3C]'
+        }`;
+      }
+
+      const eqCtx = document.getElementById('equityChart');
+      if (eqCtx) {
+        chartInstances.equity = new Chart(eqCtx, {
+          type: 'line',
+          data: {
+            labels: equityLabels.length ? ['Start', ...equityLabels] : ['No Trades'],
+            datasets: [{
+              label: 'Cumulative P&L ($)',
+              data: equityData.length ? [0, ...equityData] : [0],
+              borderColor: runningPnl >= 0 ? '#2ECC71' : '#E74C3C',
+              backgroundColor: runningPnl >= 0 ? 'rgba(46, 204, 113, 0.14)' : 'rgba(231, 76, 60, 0.14)',
+              borderWidth: 2.2,
+              fill: true,
+              tension: 0.3,
+              pointRadius: 3.5,
+              pointHoverRadius: 5,
+              pointBackgroundColor: '#101828',
+              pointBorderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 300 },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: '#101828',
+                borderColor: '#334155',
+                borderWidth: 1,
+                titleColor: '#F8FAFC',
+                bodyColor: '#F8FAFC',
+                callbacks: {
+                  label: (ctx) => ` Equity: ${formatCurrency(ctx.parsed.y)}`
+                }
+              }
+            },
+            scales: {
+              x: { grid: { display: false }, ticks: commonTicks, border: { display: false } },
+              y: { grid: commonGrid, ticks: commonTicks, border: { display: false } }
+            }
+          }
+        });
+      }
+
+      // B) Daily P&L Bar Chart
+      const dailyMap = {};
+      sortedAsc.forEach(t => {
+        const dKey = t.date || 'Unknown';
+        dailyMap[dKey] = (dailyMap[dKey] || 0) + Number(t.pnl || 0);
+      });
+      const dailyDates = Object.keys(dailyMap);
+      const dailyValues = dailyDates.map(d => Number(dailyMap[d].toFixed(2)));
+
+      const dailyCtx = document.getElementById('dailyPnlChart');
+      if (dailyCtx) {
+        chartInstances.daily = new Chart(dailyCtx, {
+          type: 'bar',
+          data: {
+            labels: dailyDates.length ? dailyDates.map(formatShortDate) : ['No Data'],
+            datasets: [{
+              label: 'Daily Net P&L ($)',
+              data: dailyValues.length ? dailyValues : [0],
+              backgroundColor: dailyValues.length ? dailyValues.map(v => v >= 0 ? '#2ECC71' : '#E74C3C') : ['#334155'],
+              borderRadius: 6,
+              maxBarThickness: 28
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 300 },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: '#101828',
+                borderColor: '#334155',
+                borderWidth: 1,
+                callbacks: {
+                  label: (ctx) => ` Net P&L: ${formatCurrency(ctx.parsed.y)}`
+                }
+              }
+            },
+            scales: {
+              x: { grid: { display: false }, ticks: commonTicks, border: { display: false } },
+              y: { grid: commonGrid, ticks: commonTicks, border: { display: false } }
+            }
+          }
+        });
+      }
+
+      // C) Win / Loss / BE Donut Chart
+      const winCount = trades.filter(t => t.outcome === 'WIN').length;
+      const lossCount = trades.filter(t => t.outcome === 'LOSS').length;
+      const beCount = trades.filter(t => t.outcome === 'BE').length;
+      const hasOutcomes = (winCount + lossCount + beCount) > 0;
+
+      const outCtx = document.getElementById('outcomeChart');
+      if (outCtx) {
+        chartInstances.outcome = new Chart(outCtx, {
+          type: 'doughnut',
+          data: {
+            labels: hasOutcomes ? ['WIN', 'LOSS', 'BE'] : ['No Trades Logged'],
+            datasets: [{
+              data: hasOutcomes ? [winCount, lossCount, beCount] : [1],
+              backgroundColor: hasOutcomes ? ['#2ECC71', '#E74C3C', '#F39C12'] : ['#263548'],
+              borderColor: '#182230',
+              borderWidth: 3
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 300 },
+            cutout: '68%',
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: { color: '#F8FAFC', font: { family: 'Inter, sans-serif', size: 11 }, padding: 14 }
+              }
+            }
+          }
+        });
+      }
+
+      // D) Strategy Comparison Bar Chart
+      const stratTotals = {};
+      trades.forEach(t => {
+        const rawName = t.strategy || 'Unspecified';
+        const shortName = rawName.replace(/^Strategy #\d+\s*-\s*/i, '');
+        stratTotals[shortName] = (stratTotals[shortName] || 0) + Number(t.pnl || 0);
+      });
+      const stratLabels = Object.keys(stratTotals);
+      const stratVals = stratLabels.map(k => Number(stratTotals[k].toFixed(2)));
+
+      const stratCtx = document.getElementById('strategyChart');
+      if (stratCtx) {
+        chartInstances.strategy = new Chart(stratCtx, {
+          type: 'bar',
+          data: {
+            labels: stratLabels.length ? stratLabels : ['No Data'],
+            datasets: [{
+              label: 'Net P&L ($)',
+              data: stratVals.length ? stratVals : [0],
+              backgroundColor: stratVals.length ? stratVals.map(v => v >= 0 ? '#2ECC71' : '#E74C3C') : ['#334155'],
+              borderRadius: 6,
+              maxBarThickness: 42
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 300 },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: '#101828',
+                borderColor: '#334155',
+                borderWidth: 1,
+                callbacks: {
+                  label: (ctx) => ` Strategy Net: ${formatCurrency(ctx.parsed.y)}`
+                }
+              }
+            },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: '#F8FAFC', font: { family: 'Inter, sans-serif', size: 11 } }, border: { display: false } },
+              y: { grid: commonGrid, ticks: commonTicks, border: { display: false } }
+            }
+          }
+        });
+      }
+
+      if (statusBadge) {
+        statusBadge.textContent = `Live · ${trades.length} trade${trades.length === 1 ? '' : 's'} plotted`;
+        statusBadge.className = 'text-xs text-[#2ECC71]';
+      }
+    }
+
+    function openTradeModal(editId = null) {
+      const modal = document.getElementById('tradeModal');
+      const form = document.getElementById('tradeForm');
+      form.reset();
+      uploadedChartBase64 = '';
+      clearFormImage();
+
+      if (editId) {
+        const trade = trades.find(t => t.id === editId);
+        if (!trade) return;
+        document.getElementById('tradeModalTitle').textContent = `Edit Trade · ${trade.pair}`;
+        document.getElementById('tradeId').value = trade.id;
+        document.getElementById('pairInput').value = trade.pair;
+        document.getElementById('dateInput').value = trade.date;
+        document.getElementById('directionInput').value = trade.direction;
+        document.getElementById('outcomeInput').value = trade.outcome;
+        document.getElementById('pnlInput').value = trade.pnl;
+        document.getElementById('strategyInput').value = trade.strategy;
+        document.getElementById('rrInput').value = trade.rr || '';
+        document.getElementById('notesInput').value = trade.notes || '';
+
+        if (trade.chartImage) {
+          uploadedChartBase64 = trade.chartImage;
+          showFormPreview(trade.chartImage);
+        }
+      } else {
+        document.getElementById('tradeModalTitle').textContent = 'Log New Trade';
+        document.getElementById('tradeId').value = '';
+        setAutoDetectedTradeDate();
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeTradeModal() {
+      const modal = document.getElementById('tradeModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleOutcomeAutoSign() {
+      const outcome = document.getElementById('outcomeInput').value;
+      const pnlField = document.getElementById('pnlInput');
+      const val = parseFloat(pnlField.value);
+      if (outcome === 'BE') {
+        pnlField.value = 0;
+      } else if (!isNaN(val)) {
+        if (outcome === 'LOSS' && val > 0) pnlField.value = -val;
+        if (outcome === 'WIN' && val < 0) pnlField.value = Math.abs(val);
+      }
+    }
+
+    function handleChartFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showToast('Please select a valid image file.', 'error');
+        event.target.value = '';
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        showToast('Chart images must be 5 MB or smaller.', 'error');
+        event.target.value = '';
+        return;
+      }
+      document.getElementById('uploadFileLabel').textContent = file.name.slice(0, 20);
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        uploadedChartBase64 = e.target.result;
+        showFormPreview(uploadedChartBase64);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function previewChartUrl() {
+      const url = document.getElementById('chartUrlInput').value.trim();
+      if (url) {
+        uploadedChartBase64 = url;
+        showFormPreview(url);
+      }
+    }
+
+    function showFormPreview(src) {
+      const wrap = document.getElementById('formImagePreviewWrap');
+      const img = document.getElementById('formImagePreview');
+      img.src = src;
+      wrap.classList.remove('hidden');
+    }
+
+    function clearFormImage() {
+      uploadedChartBase64 = '';
+      document.getElementById('chartFileInput').value = '';
+      document.getElementById('chartUrlInput').value = '';
+      document.getElementById('uploadFileLabel').textContent = 'Upload Image File';
+      document.getElementById('formImagePreviewWrap').classList.add('hidden');
+    }
+
+    function saveTrade(event) {
+      event.preventDefault();
+      const id = document.getElementById('tradeId').value;
+      const pair = document.getElementById('pairInput').value.trim().toUpperCase();
+      const date = document.getElementById('dateInput').value || getLocalDateString();
+      const direction = document.getElementById('directionInput').value;
+      const outcome = document.getElementById('outcomeInput').value;
+      let pnl = parseFloat(document.getElementById('pnlInput').value) || 0;
+      const strategy = document.getElementById('strategyInput').value.trim();
+      const rr = document.getElementById('rrInput').value.trim();
+      const notes = document.getElementById('notesInput').value.trim();
+
+      if (outcome === 'LOSS' && pnl > 0) pnl = -pnl;
+      if (outcome === 'WIN' && pnl < 0) pnl = Math.abs(pnl);
+
+      const chartImage = uploadedChartBase64 || generateCandlestickPreview(pair, outcome, direction, pair.length + pnl);
+
+      if (id) {
+        const idx = trades.findIndex(t => t.id === id);
+        if (idx !== -1) {
+          trades[idx] = { ...trades[idx], pair, date, direction, outcome, pnl, strategy, rr, notes, chartImage };
+        }
+        showToast(`Updated ${pair} trade`);
+      } else {
+        trades.push({
+          id: 't-' + Date.now(),
+          pair,
+          date,
+          direction,
+          outcome,
+          pnl,
+          strategy,
+          rr,
+          notes,
+          chartImage
+        });
+        showToast(`Logged ${pair} (${outcome})`);
+      }
+
+      persistTrades();
+      closeTradeModal();
+      renderAll();
+    }
+
+    function deleteTrade(id) {
+      const target = trades.find(t => t.id === id);
+      trades = trades.filter(t => t.id !== id);
+      persistTrades();
+      closeDetailModal();
+      renderAll();
+      showToast(`Deleted ${target ? target.pair : 'trade'}`, 'error');
+    }
+
+    function openDetailModal(id) {
+      const trade = trades.find(t => t.id === id);
+      if (!trade) return;
+
+      document.getElementById('detailPair').textContent = trade.pair;
+      const outBadge = document.getElementById('detailOutcomeBadge');
+      outBadge.textContent = trade.outcome;
+      outBadge.className = `rounded-md px-2 py-0.5 font-mono text-xs font-bold ${getOutcomeBadgeStyle(trade.outcome)}`;
+
+      document.getElementById('detailDirectionBadge').textContent = trade.direction;
+      document.getElementById('detailChartImg').src = trade.chartImage || generateCandlestickPreview(trade.pair, trade.outcome, trade.direction, 7);
+
+      const pnlEl = document.getElementById('detailPnl');
+      pnlEl.textContent = formatCurrency(trade.pnl);
+      pnlEl.className = `mt-0.5 font-mono text-sm font-bold ${
+        Number(trade.pnl) > 0 ? 'text-[#2ECC71]' : Number(trade.pnl) < 0 ? 'text-[#E74C3C]' : 'text-[#F39C12]'
+      }`;
+
+      document.getElementById('detailDate').textContent = trade.date;
+      document.getElementById('detailRR').textContent = trade.rr || '—';
+      document.getElementById('detailStrategy').textContent = trade.strategy;
+      document.getElementById('detailNotes').textContent = trade.notes || 'No setup notes recorded for this trade.';
+
+      document.getElementById('detailEditBtn').onclick = () => {
+        closeDetailModal();
+        openTradeModal(trade.id);
+      };
+      document.getElementById('detailDeleteBtn').onclick = () => deleteTrade(trade.id);
+
+      const modal = document.getElementById('detailModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById('detailModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openResetModal() {
+      const modal = document.getElementById('resetModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeResetModal() {
+      const modal = document.getElementById('resetModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function restoreSampleTrades() {
+      trades = getDefaultTrades();
+      persistTrades();
+      jumpToLatestTradeMonth();
+      renderAll();
+      closeResetModal();
+      showToast('Sample trades restored');
+    }
+
+    function clearAllTrades() {
+      trades = [];
+      persistTrades();
+      renderAll();
+      closeResetModal();
+      showToast('All trades cleared', 'error');
+    }
+
+    function exportJSON() {
+      const backup = { app: 'Trading Journal', formatVersion: 2, account: activeUser ? activeUser.username : '', exportedAt: new Date().toISOString(), trades };
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `trading-journal-backup-${getLocalDateString()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported JSON backup');
+    }
+
+
+    function exportExcel() {
+      if (!activeUser) {
+        showToast('Please sign in before exporting your journal.', 'error');
+        return;
+      }
+      const rows = [...trades].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      const total = rows.length;
+      const wins = rows.filter(t => t.outcome === 'WIN').length;
+      const losses = rows.filter(t => t.outcome === 'LOSS').length;
+      const breakeven = rows.filter(t => t.outcome === 'BE').length;
+      const net = rows.reduce((sum, t) => sum + Number(t.pnl || 0), 0);
+      const grossProfit = rows.reduce((sum, t) => sum + Math.max(0, Number(t.pnl || 0)), 0);
+      const grossLoss = Math.abs(rows.reduce((sum, t) => sum + Math.min(0, Number(t.pnl || 0)), 0));
+      const decided = wins + losses;
+      const winRate = decided ? wins / decided : 0;
+      const strategyMap = new Map();
+      rows.forEach(t => {
+        const key = String(t.strategy || 'Unspecified');
+        if (!strategyMap.has(key)) strategyMap.set(key, { strategy: key, trades: 0, wins: 0, losses: 0, breakeven: 0, netPnl: 0 });
+        const item = strategyMap.get(key);
+        item.trades++;
+        if (t.outcome === 'WIN') item.wins++;
+        else if (t.outcome === 'LOSS') item.losses++;
+        else if (t.outcome === 'BE') item.breakeven++;
+        item.netPnl += Number(t.pnl || 0);
+      });
+      const tradeRows = rows.map((t, index) => ({
+        'No.': index + 1, 'Trade ID': t.id, 'Date': t.date, 'Pair / Symbol': t.pair,
+        'Direction': t.direction, 'Outcome': t.outcome, 'Net P&L': Number(t.pnl || 0),
+        'Strategy': t.strategy || '', 'Risk : Reward': t.rr || '', 'Notes': t.notes || ''
+      }));
+      const summaryRows = [
+        { Metric: 'Account', Value: activeUser.username },
+        { Metric: 'Exported At', Value: new Date().toISOString() },
+        { Metric: 'Total Trades', Value: total },
+        { Metric: 'Wins', Value: wins },
+        { Metric: 'Losses', Value: losses },
+        { Metric: 'Breakeven', Value: breakeven },
+        { Metric: 'Win Rate', Value: winRate, Format: 'Percentage' },
+        { Metric: 'Net P&L', Value: net },
+        { Metric: 'Gross Profit', Value: grossProfit },
+        { Metric: 'Gross Loss', Value: grossLoss },
+        { Metric: 'Profit Factor', Value: grossLoss ? grossProfit / grossLoss : (grossProfit ? 'N/A' : 0) }
+      ];
+      const strategyRows = [...strategyMap.values()].sort((a, b) => b.netPnl - a.netPnl).map(x => ({
+        'Strategy': x.strategy, 'Trades': x.trades, 'Wins': x.wins, 'Losses': x.losses,
+        'Breakeven': x.breakeven, 'Win Rate': (x.wins + x.losses) ? x.wins / (x.wins + x.losses) : 0,
+        'Net P&L': x.netPnl
+      }));
+
+      const fileBase = `trading-journal-${String(activeUser.username).replace(/[^a-z0-9_-]/gi, '-')}-${getLocalDateString()}`;
+      if (window.XLSX && XLSX.utils && XLSX.writeFile) {
+        const wb = XLSX.utils.book_new();
+        const wsTrades = XLSX.utils.json_to_sheet(tradeRows.length ? tradeRows : [{ 'No.': '', 'Trade ID': '', 'Date': '', 'Pair / Symbol': '', 'Direction': '', 'Outcome': '', 'Net P&L': '', 'Strategy': '', 'Risk : Reward': '', 'Notes': '' }]);
+        wsTrades['!cols'] = [{wch:7},{wch:24},{wch:13},{wch:18},{wch:12},{wch:12},{wch:14},{wch:20},{wch:15},{wch:42}];
+        const wsSummary = XLSX.utils.json_to_sheet(summaryRows);
+        wsSummary['!cols'] = [{wch:22},{wch:30},{wch:18}];
+        const wsStrategy = XLSX.utils.json_to_sheet(strategyRows.length ? strategyRows : [{ 'Strategy': 'No strategy data', 'Trades': 0, 'Wins': 0, 'Losses': 0, 'Breakeven': 0, 'Win Rate': 0, 'Net P&L': 0 }]);
+        wsStrategy['!cols'] = [{wch:24},{wch:12},{wch:12},{wch:12},{wch:14},{wch:14},{wch:16}];
+        if (wsSummary['B7']) wsSummary['B7'].z = '0.0%';
+        strategyRows.forEach((_, i) => { const cell = wsStrategy['F' + (i + 2)]; if (cell) cell.z = '0.0%'; });
+        XLSX.utils.book_append_sheet(wb, wsTrades, 'Trades');
+        XLSX.utils.book_append_sheet(wb, wsSummary, 'Summary');
+        XLSX.utils.book_append_sheet(wb, wsStrategy, 'Strategy Analysis');
+        XLSX.writeFile(wb, `${fileBase}.xlsx`);
+        showToast(`Excel exported: ${total} trades`);
+      } else {
+        // Offline fallback: UTF-8 CSV opens directly in Excel.
+        const headers = ['No.','Trade ID','Date','Pair / Symbol','Direction','Outcome','Net P&L','Strategy','Risk : Reward','Notes'];
+        const csvCell = value => '"' + String(value == null ? '' : value).replace(/"/g, '""') + '"';
+        const csv = [headers, ...tradeRows.map(r => headers.map(h => r[h]))].map(row => row.map(csvCell).join(',')).join('\r\n');
+        const blob = new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = `${fileBase}.csv`;
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Excel library unavailable; exported Excel-compatible CSV instead.');
+      }
+    }
+
+    function isValidTradeRecord(item) {
+      return !!item && typeof item === 'object' && !Array.isArray(item) &&
+        typeof item.id === 'string' && /^[A-Za-z0-9_-]{1,80}$/.test(item.id) &&
+        typeof item.pair === 'string' && typeof item.date === 'string' &&
+        /^\d{4}-\d{2}-\d{2}$/.test(item.date) &&
+        ['Long', 'Short'].includes(item.direction) &&
+        ['WIN', 'LOSS', 'BE'].includes(item.outcome) &&
+        Number.isFinite(Number(item.pnl)) && typeof item.strategy === 'string';
+    }
+
+    function sanitizeChartImage(value) {
+      const image = String(value || '');
+      if (/^data:image\/(png|jpeg|webp|gif);base64,/i.test(image)) return image;
+      try {
+        const url = new URL(image);
+        return url.protocol === 'https:' ? url.href : '';
+      } catch (error) {
+        return '';
+      }
+    }
+
+    function normalizeTradeRecord(item) {
+      return {
+        id: item.id, pair: item.pair.trim().toUpperCase(), date: item.date,
+        direction: item.direction, outcome: item.outcome, pnl: Number(item.pnl),
+        strategy: item.strategy, rr: String(item.rr || ''),
+        notes: String(item.notes || ''), chartImage: sanitizeChartImage(item.chartImage)
+      };
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const records = Array.isArray(parsed) ? parsed : (parsed && parsed.app === 'Trading Journal' && Array.isArray(parsed.trades) ? parsed.trades : null);
+          if (records && records.every(isValidTradeRecord)) {
+            trades = records.map(normalizeTradeRecord);
+            persistTrades();
+            jumpToLatestTradeMonth();
+            renderAll();
+            showToast(`Imported ${records.length} trades`);
+          } else {
+            showToast('Backup format is invalid or contains incomplete trades.', 'error');
+          }
+        } catch (err) {
+          showToast('Could not parse JSON file', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function getOutcomeBadgeStyle(outcome) {
+      if (outcome === 'WIN') return 'bg-[#2ECC71]/20 text-[#2ECC71] border border-[#2ECC71]/30';
+      if (outcome === 'LOSS') return 'bg-[#E74C3C]/20 text-[#E74C3C] border border-[#E74C3C]/30';
+      return 'bg-[#F39C12]/20 text-[#F39C12] border border-[#F39C12]/30';
+    }
+
+    function formatShortDate(dateStr) {
+      if (!dateStr || !dateStr.includes('-')) return dateStr || '';
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      return `${months[m - 1]} ${d}, ${y}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    window.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      closeTradeModal();
+      closeDetailModal();
+      closeResetModal();
+    });
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
